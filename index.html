@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marvel Rivals Sensitivity Converter — Convert Valorant, CS2, Overwatch 2 &amp; More</title>
+<meta name="description" content="Free Marvel Rivals sensitivity converter. Convert your Valorant, CS2, Overwatch 2, Apex Legends or Fortnite sensitivity to Marvel Rivals with the exact yaw ratio. Get eDPI and cm/360 too.">
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#2a3340; --text:#e6edf3; --muted:#8b949e; --red:#e62429; --green:#3fb950; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.55; padding:20px 14px 48px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:26px; line-height:1.25; margin:8px 0 6px; }
+  h1 span { color:var(--red); }
+  h2 { font-size:19px; margin:30px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:16px; margin:18px 0 8px; }
+  p { margin:8px 0; color:var(--text); }
+  .sub { color:var(--muted); font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-top:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  select, input[type=number] { width:100%; padding:11px 12px; font-size:16px; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:8px; }
+  select:focus, input:focus { outline:2px solid var(--red); border-color:var(--red); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .swap { display:block; margin:14px auto 0; background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 18px; font-size:15px; cursor:pointer; }
+  .swap:hover { border-color:var(--red); }
+  .result { text-align:center; padding:8px 0 2px; }
+  .result .big { font-size:44px; font-weight:800; color:var(--green); line-height:1.1; word-break:break-all; }
+  .result .unit { font-size:15px; color:var(--muted); }
+  .copy { margin-top:10px; background:var(--red); color:#fff; border:none; border-radius:8px; padding:11px 22px; font-size:16px; cursor:pointer; }
+  .copy:hover { filter:brightness(1.15); }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .stat { background:#0d1117; border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center; }
+  .stat b { display:block; font-size:19px; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { background:#21262d; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:14px; cursor:pointer; color:var(--text); }
+  .chip:hover { border-color:var(--red); }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  th.num { text-align:right; }
+  .note { font-size:13px; color:var(--muted); }
+  ul { padding-left:20px; }
+  li { margin:5px 0; }
+  footer { margin-top:36px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  @media (max-width:560px){ .row{grid-template-columns:1fr;} h1{font-size:22px;} .result .big{font-size:36px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>Marvel Rivals</span> Sensitivity Converter</h1>
+  <p class="sub">Convert your mouse sensitivity from Valorant, CS2, Overwatch 2, Apex Legends, Fortnite and more into Marvel Rivals — same hand movement, same 360° turn. Free, no sign-up, nothing leaves your browser.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="fromGame">From game</label>
+        <select id="fromGame"></select>
+        <label for="fromSens">Your sensitivity in that game</label>
+        <input type="number" id="fromSens" value="0.4" min="0.001" step="any" inputmode="decimal">
+        <label for="fromDpi">Your mouse DPI</label>
+        <input type="number" id="fromDpi" value="800" min="100" max="32000" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="toGame">To game</label>
+        <select id="toGame"></select>
+        <label for="toDpi">DPI in the new game (optional)</label>
+        <input type="number" id="toDpi" value="800" min="100" max="32000" step="1" inputmode="numeric">
+        <label>&nbsp;</label>
+        <button class="swap" id="swapBtn" type="button">⇄ Swap games</button>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="unit" id="resultLabel">Marvel Rivals sensitivity</div>
+      <div class="big" id="resultValue">1.6</div>
+      <div class="unit" id="resultDetail">Valorant 0.4 at 800 DPI → Marvel Rivals at 800 DPI</div>
+      <button class="copy" id="copyBtn" type="button">Copy sensitivity</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="cm360">40.8 cm</b><span>cm per 360° turn</span></div>
+      <div class="stat"><b id="in360">16.1 in</b><span>inches per 360° turn</span></div>
+      <div class="stat"><b id="edpiFrom">320</b><span>eDPI in your game</span></div>
+      <div class="stat"><b id="edpiTo">1280</b><span>eDPI in Marvel Rivals</span></div>
+    </div>
+  </div>
+
+  <h2>Same turn in every game</h2>
+  <p class="sub">At your current cm/360, this is the sensitivity to set in each game (same DPI).</p>
+  <div class="card"><table id="allTable">
+    <thead><tr><th>Game</th><th class="num">Sensitivity</th><th class="num">eDPI</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <h2>Common conversions to Marvel Rivals</h2>
+  <div class="chips" id="chips"></div>
+
+  <h2>How the conversion works</h2>
+  <p>Every shooter turns the camera by a fixed angle for each count your mouse sends at sensitivity 1. That angle is the game's <b>yaw</b>. Keeping your physical mouse movement identical means keeping cm/360 identical:</p>
+  <p><b>New sensitivity = old sensitivity × (old yaw ÷ new yaw) × (old DPI ÷ new DPI)</b></p>
+  <p><b>cm/360 = 360 ÷ (sensitivity × DPI × yaw) × 2.54</b></p>
+  <p class="note">Yaw values are engine constants and rarely change between patches. Marvel Rivals uses 0.0175° per count (KovaaK's scale table, cross-checked against multiple converters). This converter covers hipfire only — scoped, ADS and per-hero settings in Marvel Rivals are separate, so check one full turn in-game after converting.</p>
+
+  <h2>Yaw values used</h2>
+  <div class="card"><table>
+    <thead><tr><th>Game</th><th class="num">Yaw (° per count)</th></tr></thead>
+    <tbody id="yawTable"></tbody>
+  </table></div>
+
+  <h2>FAQ</h2>
+  <h3>How do I convert Valorant sensitivity to Marvel Rivals?</h3>
+  <p>Multiply your Valorant sensitivity by 4 (0.07 ÷ 0.0175). Valorant 0.4 becomes Marvel Rivals 1.6 at the same DPI.</p>
+  <h3>How do I convert CS2 sensitivity to Marvel Rivals?</h3>
+  <p>Multiply your CS2 sensitivity by 1.257 (0.022 ÷ 0.0175). CS2 1.0 becomes Marvel Rivals 1.257 at the same DPI.</p>
+  <h3>What is a good Marvel Rivals sensitivity?</h3>
+  <p>Most competitive players sit around 25–50 cm per 360°. At 800 DPI that is roughly Marvel Rivals 1.0–2.0. Start from your converted value, play a few games, then nudge it — don't copy a pro's number blindly.</p>
+  <h3>Does this work for scoped or ADS sensitivity?</h3>
+  <p>No. This is hipfire only. Marvel Rivals has separate per-hero ADS and scope multipliers, so scoped aim will feel different even with a correct hipfire conversion.</p>
+  <h3>Why is Fortnite sensitivity a percentage?</h3>
+  <p>Fortnite's slider is a percentage: 1% turns 0.005555° per count. The converter handles that — type the percentage you use in Fortnite.</p>
+
+  <footer>
+    Free tool. Not affiliated with NetEase Games, Marvel, Riot Games, Valve, Blizzard, Epic Games, Respawn or any other publisher. Game names belong to their owners. Yaw values checked against public converter tables (KovaaK's, Mouse-Sensitivity.com, ConvertSens, Mansone) in December 2026.
+  </footer>
+</div>
+
+<script>
+const GAMES = [
+  { id:'marvel-rivals', name:'Marvel Rivals', yaw:0.0175, dec:2, unit:'' },
+  { id:'valorant', name:'Valorant', yaw:0.07, dec:3, unit:'' },
+  { id:'cs2', name:'Counter-Strike 2', yaw:0.022, dec:3, unit:'' },
+  { id:'apex', name:'Apex Legends', yaw:0.022, dec:2, unit:'' },
+  { id:'overwatch2', name:'Overwatch 2', yaw:0.0066, dec:2, unit:'' },
+  { id:'cod', name:'Call of Duty', yaw:0.0066, dec:2, unit:'' },
+  { id:'fortnite', name:'Fortnite', yaw:0.005555, dec:1, unit:'%' },
+  { id:'r6', name:'Rainbow Six Siege', yaw:0.00573, dec:0, unit:'' },
+  { id:'deadlock', name:'Deadlock', yaw:0.044, dec:2, unit:'' },
+  { id:'tarkov', name:'Escape from Tarkov', yaw:0.125, dec:3, unit:'' },
+  { id:'rust', name:'Rust', yaw:0.1125, dec:3, unit:'' },
+  { id:'the-finals', name:'THE FINALS', yaw:0.001, dec:0, unit:'' },
+  { id:'pubg', name:'PUBG', yaw:0.002222, dec:2, unit:'*' }
+];
+const byId = id => GAMES.find(g => g.id === id);
+const $ = id => document.getElementById(id);
+const fromGameEl=$('fromGame'), toGameEl=$('toGame'), fromSensEl=$('fromSens'),
+      fromDpiEl=$('fromDpi'), toDpiEl=$('toDpi');
+
+GAMES.forEach(g=>{
+  const o1=document.createElement('option'); o1.value=g.id; o1.textContent=g.name; fromGameEl.appendChild(o1);
+  const o2=document.createElement('option'); o2.value=g.id; o2.textContent=g.name; toGameEl.appendChild(o2);
+});
+fromGameEl.value='valorant'; toGameEl.value='marvel-rivals';
+
+function fmt(v,dec){ return v.toFixed(dec); }
+function convert(){
+  const from=byId(fromGameEl.value), to=byId(toGameEl.value);
+  const sens=parseFloat(fromSensEl.value), dpi=parseFloat(fromDpiEl.value)||800, dpiTo=parseFloat(toDpiEl.value)||dpi;
+  if(!from||!to||!(sens>0)){ $('resultValue').textContent='—'; return; }
+  const target=sens*(from.yaw/to.yaw)*(dpi/dpiTo);
+  const cm=360/(sens*dpi*from.yaw)*2.54;
+  $('resultLabel').textContent=to.name+' sensitivity';
+  $('resultValue').textContent=fmt(target,to.dec)+(to.unit||'');
+  $('resultDetail').textContent=from.name+' '+fmt(sens,from.dec)+(from.unit||'')+' at '+dpi+' DPI → '+to.name+' at '+dpiTo+' DPI';
+  $('cm360').textContent=cm.toFixed(1)+' cm';
+  $('in360').textContent=(cm/2.54).toFixed(1)+' in';
+  $('edpiFrom').textContent=Math.round(sens*dpi).toLocaleString();
+  $('edpiTo').textContent=Math.round(target*dpiTo).toLocaleString();
+  // same turn in every game at source DPI
+  const tb=document.querySelector('#allTable tbody'); tb.innerHTML='';
+  GAMES.forEach(g=>{
+    const s=sens*(from.yaw/g.yaw);
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+g.name+(g.id==='pubg'?' *':'')+'</td><td class="num">'+fmt(s,g.dec)+(g.unit||'')+'</td><td class="num">'+Math.round(s*dpi).toLocaleString()+'</td>';
+    tb.appendChild(tr);
+  });
+  window._lastTarget=fmt(target,to.dec)+(to.unit||'');
+}
+[fromGameEl,toGameEl,fromSensEl,fromDpiEl,toDpiEl].forEach(el=>el.addEventListener('input',convert));
+$('swapBtn').addEventListener('click',()=>{
+  const f=fromGameEl.value; fromGameEl.value=toGameEl.value; toGameEl.value=f;
+  const d=fromDpiEl.value; fromDpiEl.value=toDpiEl.value; toDpiEl.value=d;
+  convert();
+});
+$('copyBtn').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(window._lastTarget||''); $('copyBtn').textContent='Copied!'; }
+  catch(e){ $('copyBtn').textContent='Copy failed — select the number'; }
+  setTimeout(()=>$('copyBtn').textContent='Copy sensitivity',1500);
+});
+// yaw table
+const yt=$('yawTable');
+GAMES.forEach(g=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>'+g.name+(g.id==='pubg'?' * (approximate — non-linear slider)':'')+(g.id==='fortnite'?' (per 1%)':'')+'</td><td class="num">'+g.yaw+'</td>';
+  yt.appendChild(tr);
+});
+// common conversion chips
+const COMMON=[
+  {label:'Valorant 0.4 → Marvel Rivals', from:'valorant', sens:0.4},
+  {label:'CS2 1.0 → Marvel Rivals', from:'cs2', sens:1.0},
+  {label:'Overwatch 2 5.0 → Marvel Rivals', from:'overwatch2', sens:5.0},
+  {label:'Apex 1.5 → Marvel Rivals', from:'apex', sens:1.5},
+  {label:'Fortnite 6% → Marvel Rivals', from:'fortnite', sens:6},
+  {label:'Valorant 0.35 → Marvel Rivals', from:'valorant', sens:0.35}
+];
+const chipsEl=$('chips');
+COMMON.forEach(c=>{
+  const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c.label;
+  b.addEventListener('click',()=>{
+    fromGameEl.value=c.from; fromSensEl.value=c.sens; toGameEl.value='marvel-rivals';
+    convert(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+  chipsEl.appendChild(b);
+});
+convert();
+</script>
+</body>
+</html>
