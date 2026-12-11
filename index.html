@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marvel Rivals Sensitivity Converter — Convert Valorant, CS2, Overwatch 2 &amp; More</title>
-<meta name="description" content="Free Marvel Rivals sensitivity converter. Convert your Valorant, CS2, Overwatch 2, Apex Legends or Fortnite sensitivity to Marvel Rivals with the exact yaw ratio. Get eDPI and cm/360 too.">
+<title>Marvel Rivals Team-Up Explorer — Every Hero's Team-Up Abilities</title>
+<meta name="description" content="Free Marvel Rivals Team-Up Explorer. Pick any hero to see both of their Team-Up abilities, the partner hero and the enhanced effect. Check whether any two heroes team up.">
 <style>
   :root { --bg:#0d1117; --card:#161b22; --line:#2a3340; --text:#e6edf3; --muted:#8b949e; --red:#e62429; --green:#3fb950; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -18,203 +18,340 @@
   .sub { color:var(--muted); font-size:15px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-top:16px; }
   label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
-  select, input[type=number] { width:100%; padding:11px 12px; font-size:16px; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:8px; }
+  select, input[type=text] { width:100%; padding:11px 12px; font-size:16px; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:8px; }
   select:focus, input:focus { outline:2px solid var(--red); border-color:var(--red); }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .swap { display:block; margin:14px auto 0; background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 18px; font-size:15px; cursor:pointer; }
-  .swap:hover { border-color:var(--red); }
-  .result { text-align:center; padding:8px 0 2px; }
-  .result .big { font-size:44px; font-weight:800; color:var(--green); line-height:1.1; word-break:break-all; }
-  .result .unit { font-size:15px; color:var(--muted); }
-  .copy { margin-top:10px; background:var(--red); color:#fff; border:none; border-radius:8px; padding:11px 22px; font-size:16px; cursor:pointer; }
-  .copy:hover { filter:brightness(1.15); }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-  .stat { background:#0d1117; border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center; }
-  .stat b { display:block; font-size:19px; }
-  .stat span { font-size:12px; color:var(--muted); }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-  .chip { background:#21262d; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:14px; cursor:pointer; color:var(--text); }
-  .chip:hover { border-color:var(--red); }
-  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
-  th, td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; }
-  th { color:var(--muted); font-weight:600; }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  th.num { text-align:right; }
+  .btn { display:inline-block; margin-top:14px; background:var(--red); color:#fff; border:none; border-radius:8px; padding:11px 22px; font-size:16px; cursor:pointer; }
+  .btn:hover { filter:brightness(1.15); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .fbtn { background:#21262d; border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:14px; cursor:pointer; color:var(--text); }
+  .fbtn.on { background:var(--red); border-color:var(--red); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:14px; }
+  .hero { background:#21262d; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:15px; cursor:pointer; color:var(--text); text-align:left; }
+  .hero:hover { border-color:var(--red); }
+  .hero.on { border-color:var(--red); background:#2a1214; }
+  .hero small { display:block; font-size:12px; color:var(--muted); }
+  .tu { background:#0d1117; border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:12px; }
+  .tu h3 { margin:0 0 4px; font-size:17px; }
+  .tu h3 span { color:var(--green); font-weight:600; }
+  .tag { display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 9px; margin:2px 4px 2px 0; }
+  .tag.role-v { color:#79c0ff; border-color:#1f6feb; }
+  .tag.role-d { color:#ff9bce; border-color:#b93a7a; }
+  .tag.role-s { color:#d2a8ff; border-color:#8957e5; }
+  .lbl { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:10px 0 2px; }
+  .lbl.enh { color:var(--green); }
   .note { font-size:13px; color:var(--muted); }
+  .noresult { color:var(--muted); margin-top:12px; }
   ul { padding-left:20px; }
   li { margin:5px 0; }
   footer { margin-top:36px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
-  @media (max-width:560px){ .row{grid-template-columns:1fr;} h1{font-size:22px;} .result .big{font-size:36px;} }
+  @media (max-width:560px){ .row{grid-template-columns:1fr;} h1{font-size:22px;} .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1><span>Marvel Rivals</span> Sensitivity Converter</h1>
-  <p class="sub">Convert your mouse sensitivity from Valorant, CS2, Overwatch 2, Apex Legends, Fortnite and more into Marvel Rivals — same hand movement, same 360° turn. Free, no sign-up, nothing leaves your browser.</p>
-  <p style="margin:14px 0 0"><a href="cat-maze-escape.html" style="color:#3fb950;font-weight:600">Play Cat Maze Escape</a> <span class="sub">— our free 30-level cat maze game, no sign-up.</span></p>
+  <h1><span>Marvel Rivals</span> Team-Up Explorer</h1>
+  <p class="sub">Every hero has two Team-Up abilities. Pick one before the match — you can swap between your two in the spawn room, but only one can be active at a time. The base effect always works; the enhanced effect needs the partner hero on your team. 56 heroes · 112 Team-Up abilities.</p>
+  <p style="margin:14px 0 0"><a href="sensitivity-converter.html" style="color:#3fb950;font-weight:600">Sensitivity Converter</a> <span class="sub">— convert your sensitivity from Valorant, CS2, Overwatch 2 and more.</span><br><a href="cat-maze-escape.html" style="color:#3fb950;font-weight:600">Play Cat Maze Escape</a> <span class="sub">— our free 30-level cat maze game, no sign-up.</span></p>
 
+  <h2>Find a hero</h2>
   <div class="card">
-    <div class="row">
-      <div>
-        <label for="fromGame">From game</label>
-        <select id="fromGame"></select>
-        <label for="fromSens">Your sensitivity in that game</label>
-        <input type="number" id="fromSens" value="0.4" min="0.001" step="any" inputmode="decimal">
-        <label for="fromDpi">Your mouse DPI</label>
-        <input type="number" id="fromDpi" value="800" min="100" max="32000" step="1" inputmode="numeric">
-      </div>
-      <div>
-        <label for="toGame">To game</label>
-        <select id="toGame"></select>
-        <label for="toDpi">DPI in the new game (optional)</label>
-        <input type="number" id="toDpi" value="800" min="100" max="32000" step="1" inputmode="numeric">
-        <label>&nbsp;</label>
-        <button class="swap" id="swapBtn" type="button">⇄ Swap games</button>
-      </div>
+    <label for="q">Search heroes by name</label>
+    <input type="text" id="q" placeholder="Type a hero name, e.g. Spider-Man" autocomplete="off">
+    <div class="filters" id="roleFilters">
+      <button type="button" class="fbtn on" data-role="All">All roles</button>
+      <button type="button" class="fbtn" data-role="Vanguard">Vanguard</button>
+      <button type="button" class="fbtn" data-role="Duelist">Duelist</button>
+      <button type="button" class="fbtn" data-role="Strategist">Strategist</button>
     </div>
-
-    <div class="result">
-      <div class="unit" id="resultLabel">Marvel Rivals sensitivity</div>
-      <div class="big" id="resultValue">1.6</div>
-      <div class="unit" id="resultDetail">Valorant 0.4 at 800 DPI → Marvel Rivals at 800 DPI</div>
-      <button class="copy" id="copyBtn" type="button">Copy sensitivity</button>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><b id="cm360">40.8 cm</b><span>cm per 360° turn</span></div>
-      <div class="stat"><b id="in360">16.1 in</b><span>inches per 360° turn</span></div>
-      <div class="stat"><b id="edpiFrom">320</b><span>eDPI in your game</span></div>
-      <div class="stat"><b id="edpiTo">1280</b><span>eDPI in Marvel Rivals</span></div>
-    </div>
+    <div class="grid" id="heroGrid"></div>
   </div>
 
-  <h2>Same turn in every game</h2>
-  <p class="sub">At your current cm/360, this is the sensitivity to set in each game (same DPI).</p>
-  <div class="card"><table id="allTable">
-    <thead><tr><th>Game</th><th class="num">Sensitivity</th><th class="num">eDPI</th></tr></thead>
-    <tbody></tbody>
-  </table></div>
+  <div id="detail"></div>
 
-  <h2>Common conversions to Marvel Rivals</h2>
-  <div class="chips" id="chips"></div>
+  <h2>Do two heroes team up?</h2>
+  <div class="card">
+    <p class="sub">Pick any two heroes to see whether they share a Team-Up — and what it does. Team-Ups are directional: one hero's ability may need the other as partner, but not the other way round.</p>
+    <div class="row">
+      <div>
+        <label for="heroA">First hero</label>
+        <select id="heroA"></select>
+      </div>
+      <div>
+        <label for="heroB">Second hero</label>
+        <select id="heroB"></select>
+      </div>
+    </div>
+    <button class="btn" id="checkBtn" type="button">Check team-up</button>
+    <div id="pairResult"></div>
+  </div>
 
-  <h2>How the conversion works</h2>
-  <p>Every shooter turns the camera by a fixed angle for each count your mouse sends at sensitivity 1. That angle is the game's <b>yaw</b>. Keeping your physical mouse movement identical means keeping cm/360 identical:</p>
-  <p><b>New sensitivity = old sensitivity × (old yaw ÷ new yaw) × (old DPI ÷ new DPI)</b></p>
-  <p><b>cm/360 = 360 ÷ (sensitivity × DPI × yaw) × 2.54</b></p>
-  <p class="note">Yaw values are engine constants and rarely change between patches. Marvel Rivals uses 0.0175° per count (KovaaK's scale table, cross-checked against multiple converters). This converter covers hipfire only — scoped, ADS and per-hero settings in Marvel Rivals are separate, so check one full turn in-game after converting.</p>
-
-  <h2>Yaw values used</h2>
-  <div class="card"><table>
-    <thead><tr><th>Game</th><th class="num">Yaw (° per count)</th></tr></thead>
-    <tbody id="yawTable"></tbody>
-  </table></div>
-
-  <h2>FAQ</h2>
-  <h3>How do I convert Valorant sensitivity to Marvel Rivals?</h3>
-  <p>Multiply your Valorant sensitivity by 4 (0.07 ÷ 0.0175). Valorant 0.4 becomes Marvel Rivals 1.6 at the same DPI.</p>
-  <h3>How do I convert CS2 sensitivity to Marvel Rivals?</h3>
-  <p>Multiply your CS2 sensitivity by 1.257 (0.022 ÷ 0.0175). CS2 1.0 becomes Marvel Rivals 1.257 at the same DPI.</p>
-  <h3>What is a good Marvel Rivals sensitivity?</h3>
-  <p>Most competitive players sit around 25–50 cm per 360°. At 800 DPI that is roughly Marvel Rivals 1.0–2.0. Start from your converted value, play a few games, then nudge it — don't copy a pro's number blindly.</p>
-  <h3>Does this work for scoped or ADS sensitivity?</h3>
-  <p>No. This is hipfire only. Marvel Rivals has separate per-hero ADS and scope multipliers, so scoped aim will feel different even with a correct hipfire conversion.</p>
-  <h3>Why is Fortnite sensitivity a percentage?</h3>
-  <p>Fortnite's slider is a percentage: 1% turns 0.005555° per count. The converter handles that — type the percentage you use in Fortnite.</p>
+  <h2>How Team-Ups work</h2>
+  <ul>
+    <li><b>Two per hero, one active.</b> Every hero has exactly two Team-Up abilities. You pick one before the match and can swap in the spawn room.</li>
+    <li><b>Base effect always works.</b> You do not need the partner hero on your team to use the ability.</li>
+    <li><b>Enhanced effect needs the partner.</b> If the named partner hero is on your team, the ability gets stronger — the enhanced effect listed here.</li>
+    <li><b>Team-Ups change with patches.</b> New heroes arrive with two Team-Ups each, and balance patches can adjust existing ones.</li>
+  </ul>
+  <p class="note">Data current as of Season 11.5 (Dec 2026) — abilities change with patches. Compiled from Dot Esports' Team-Up list, updated Dec 11, 2026, cross-checked against the Season 9 Duelist guide.</p>
 
   <footer>
-    Free tool. Not affiliated with NetEase Games, Marvel, Riot Games, Valve, Blizzard, Epic Games, Respawn or any other publisher. Game names belong to their owners. Yaw values checked against public converter tables (KovaaK's, Mouse-Sensitivity.com, ConvertSens, Mansone) in December 2026.
+    Free tool. Not affiliated with NetEase Games or Marvel. Marvel Rivals and all hero names belong to their owners. Team-Up data compiled from public guides (Dot Esports, Dec 2026); check in-game for the latest balance changes.
   </footer>
 </div>
 
 <script>
-const GAMES = [
-  { id:'marvel-rivals', name:'Marvel Rivals', yaw:0.0175, dec:2, unit:'' },
-  { id:'valorant', name:'Valorant', yaw:0.07, dec:3, unit:'' },
-  { id:'cs2', name:'Counter-Strike 2', yaw:0.022, dec:3, unit:'' },
-  { id:'apex', name:'Apex Legends', yaw:0.022, dec:2, unit:'' },
-  { id:'overwatch2', name:'Overwatch 2', yaw:0.0066, dec:2, unit:'' },
-  { id:'cod', name:'Call of Duty', yaw:0.0066, dec:2, unit:'' },
-  { id:'fortnite', name:'Fortnite', yaw:0.005555, dec:1, unit:'%' },
-  { id:'r6', name:'Rainbow Six Siege', yaw:0.00573, dec:0, unit:'' },
-  { id:'deadlock', name:'Deadlock', yaw:0.044, dec:2, unit:'' },
-  { id:'tarkov', name:'Escape from Tarkov', yaw:0.125, dec:3, unit:'' },
-  { id:'rust', name:'Rust', yaw:0.1125, dec:3, unit:'' },
-  { id:'the-finals', name:'THE FINALS', yaw:0.001, dec:0, unit:'' },
-  { id:'pubg', name:'PUBG', yaw:0.002222, dec:2, unit:'*' }
+const ROLE_NAMES = { Vanguard:"Vanguard", Duelist:"Duelist", Strategist:"Strategist" };
+const HEROES = [
+{n:"Bruce Banner",r:"Vanguard",t:[
+{a:"Savage Slam",p:"Captain America",b:"Leap high and smash the ground, dealing damage to enemies and reducing the cooldowns of other abilities based on remaining Health.",e:"When teaming up with Captain America, the ground slam additionally applies Vulnerability to enemies hit."},
+{a:"Gamma Fastball",p:"Wolverine",b:"Enter a Furious state upon activation, gaining Speed Boost and Attack Speed for a duration. Also unlocks the Scars of Rage ability, granting Unstoppable for a period when Health drops to a certain threshold.",e:"When teaming up with Wolverine, unlocks the Fastball Special. Upon mutual confirmation, Hulk hurls Wolverine forward and enters Furious state."}]},
+{n:"The Punisher",r:"Duelist",t:[
+{a:"Ammo Overload",p:"Rocket Raccoon",b:"Throw an Ammo Overload Device in the target direction. Upon entering the device's range, receive Faster Firing.",e:"When teaming up with Rocket Raccoon, the device grants Infinite Ammo and Faster Firing."},
+{a:"Bestial Hunt",p:"Daredevil",b:"Shoot a piercing bullet that carries a Damage Boost effect.",e:"When teaming up with Daredevil, the bullet gains increased speed when piercing enemy summoned walls and shields."}]},
+{n:"Storm",r:"Duelist",t:[
+{a:"God of Thunder",p:"Thor",b:"Upgrade Wind Blade into a hitscan lightning beam that detonates upon striking a target.",e:"When teaming up with Thor, Bolt Rush becomes Chain Lightning, allowing it to bounce from foe to foe."},
+{a:"Jaws of Fate",p:"Jeff the Land Shark",b:"Unleash a torrential downpour that continuously heals both herself and her teammates.",e:"When teaming up with Jeff the Land Shark, casting Omega Hurricane allows Jeff to swim inside the cyclone, generating a localized Jeff-nado."}]},
+{n:"Loki",r:"Strategist",t:[
+{a:"Vibrant Vitality",p:"Mantis",b:"When casting Regeneration Domain, the Runestone triggers a psychic catalysis, expanding the domain's radius.",e:"When teaming up with Mantis, deploying Regeneration Domain emits a shockwave of nature energy that damages enemies within the radius and slightly launches them up."},
+{a:"Villain's Illusion",p:"Hela",b:"Gain a new ability to target fallen heroes (friend or foe), letting Loki assume their form for a set time (cannot cast their Ultimate Ability).",e:"When teaming up with Hela, Loki's transformation lasts slightly longer. Furthermore, taking lethal damage while transformed or in his Ultimate Ability state will merely revert him back to Loki with some Health, preventing a KO."}]},
+{n:"Doctor Strange",r:"Vanguard",t:[
+{a:"Gamma Maelstorm",p:"Bruce Banner",b:"Upgrade Maelstrom of Madness to Gamma Maelstrom. This drastically boosts energy charge rates and removes the Anti-Heal curse. Removes spell field damage falloff.",e:"When teaming up with Hulk, releasing Gamma Maelstrom retains some energy, and stored Gamma energy doesn't decay over time."},
+{a:"Psionic Vortex",p:"Invisible Woman",b:"Upgrade Maelstrom of Madness to Psionic Vortex. Enemies caught in are launched toward you. Shield of the Seraphim also gains increased shield value.",e:"When teaming up with Invisible Woman, any damage dealt by Psionic Vortex provides proportional Bonus Health for Doctor Strange."}]},
+{n:"Mantis",r:"Strategist",t:[
+{a:"Star Blossom",p:"Star-Lord",b:"Recasting Healing Flower on a teammate with the effect enhances and spreads the healing aura.",e:"When teaming up with Star-Lord, using Healing Flower on any teammate instantly triggers the enhanced spell field and healing effect."},
+{a:"Vitality Pact",p:"Adam Warlock",b:"Upon defeat, Mantis can freely move as a soul, healing nearby allies, and reforge her body at a chosen spot. After using Natural Anger, the effect of Nature's Favor is enhanced, increasing the amount of healing provided.",e:"When teaming up with Adam Warlock, her soul state can forge Soul Bond with nearby teammates, granting Healing Over Time and distributing damage taken across the bond."}]},
+{n:"Hawkeye",r:"Duelist",t:[
+{a:"Moonlit Slash",p:"Cloak & Dagger",b:"Upgrade Crescent Slash to Moonlit Slash, projecting a radiant slash outward. It heals and boosts healing for allies, while damaging enemies and applying Vulnerability.",e:"When teaming up with Cloak & Dagger, Moonlit Slash can be chained into a three-hit combo, firing off three consecutive sweeping light blades."},
+{a:"Senbonzakura Strike",p:"Psylocke",b:"Upgrade Blast Arrow to Psionic Arrow. While drawn, Hawkeye can continuously bank extra Psionic Arrows. Releasing the bowstring fires all accumulated arrows forward simultaneously.",e:"When teaming up with Psylocke, the nocking speed for each Psionic Arrow is significantly quickened, and they explode upon hitting enemies or the environment."}]},
+{n:"Captain America",r:"Vanguard",t:[
+{a:"Voltaic Union",p:"Thor",b:"Modify Sentinel Strike into a Lightning Shield projectile, gaining the same homing ricochet effect as standard shield throws. After landing two hits, Captain America launches the piercing Lightning Shield four times.",e:"When teaming up with Thor, the lightning energy imbued in the shield intensifies. Each hit from the Lightning Shield triggers an extra burst of damage in the surrounding area."},
+{a:"Stars Aligned",p:"Winter Soldier",b:"Captain America can leap directly to a teammate, providing Bonus Health to both himself and the ally, while redirecting a portion of their incoming damage to himself.",e:"When teaming up with Winter Soldier, the duo can trigger a mutual rally. Upon confirmation, they charge at one another, slamming together to grant Bonus Health and Movement Speed to all nearby friends. The original effect remains; now additionally granting Speed Boost to the targeted teammate."}]},
+{n:"Rocket Raccoon",r:"Strategist",t:[
+{a:"Planet X Pals",p:"Groot",b:"Convert Bombard Mode to launch Thorny Spores. Upon impact, they deal continuous damage to enemies within the radius while healing and granting Bonus Health to allies.",e:"When teaming up with Groot, Rocket can ride on Groot's shoulders, and the active duration of the Thorny Spores field is extended."},
+{a:"Mammalian Bond",p:"Squirrel Girl",b:"Toss out a scattered batch of augmented Vitality Acorns. Acorns that hit the floor can be collected. Whether struck directly or picked up, teammates receive a burst of healing and global cooldown reduction.",e:"When teaming up with Squirrel Girl, the maximum charge count for this ability is increased."}]},
+{n:"Hela",r:"Duelist",t:[
+{a:"Hel Tendrils",p:"Venom",b:"Replace Soul Drainer with Hel Tendrils. Upon hit, tendrils pull nearby enemies toward the impact point and link them, slowing enemies that try to escape.",e:"When teaming up with Venom, Piercing Night fires a dense volley of symbiote-infused Nightsword Thorns. Each direct Nightsword Thorn hit restores a portion of Hela's Health."},
+{a:"Deep Wrath",p:"Namor",b:"Whenever Hela participates in a KO, an Undead Monstro spawns at the fallen enemy's position. While an Undead Monstro is present, casting Piercing Night will command the Monstro to spit a Nightsword Thorn at the nearest enemy.",e:"When teaming up with Namor, each attack during Goddess of Death spawns an Undead Monstro at the point of impact."}]},
+{n:"Cloak & Dagger",r:"Strategist",t:[
+{a:"Oblivion Shroud",p:"The Hood",b:"Veil of Lightforce and Terror Cape are warped by void magic, changing into Twilight Veil and Void Veil while retaining their original effects; after traveling a set distance and launching back enemies hit, the veils halt in place. Enemy damage passing through the Twilight Veil is weakened, while enemy healing passing through the Void Veil suffers Healing Reduction.",e:"When teaming up with The Hood, the width of both the Twilight Veil and Void Veil expands. Additionally, allies passing through the veils are empowered by hellfire energy, gaining Damage Boost for a duration."},
+{a:"Frozen Haven",p:"Luna Snow",b:"Channel frost energy outward to encase yourself in an absolute block of ice. This offers great protection, but freezes you in place. While frozen, you can be healed and emit a weak healing aura to nearby allies.",e:"When teaming up with Luna Snow, the healing aura provided to allies while Frozen becomes significantly stronger."}]},
+{n:"Black Panther",r:"Duelist",t:[
+{a:"Damisa-Yao",p:"Storm",b:"Trigger the elemental power stored within his armor, dealing damage and applying Slow to surrounding enemies while attaching Vibranium Marks.",e:"When teaming up with Storm, enemies within range are launched toward Black Panther."},
+{a:"Dimensional Shortcut",p:"Magik",b:"Activate a Limbo stepping disc to instantly return to your position from a few seconds ago, gaining Bonus Health in the process. When the teleport ends, the disc collapses in an explosion, damaging nearby enemies and applying Vibranium Marks.",e:"When teaming up with Magik, the teleportation sequence can be manually canceled mid-transit."}]},
+{n:"Groot",r:"Vanguard",t:[
+{a:"Wild Wall",p:"Mantis",b:"Summon a Wild Wall that provides Continuous Healing and Bonus Health to allies within its range. Wild Wall is also affected by the Flora Colossus passive.",e:"When teaming up with Mantis, the Wild Wall evolves after providing a certain amount of healing, increasing its healing."},
+{a:"Bubble Buddies",p:"Jeff the Land Shark",b:"Retreat inside a Bubble Shield to enter an Invincible state, granting self-targeted Continuous Healing.",e:"When teaming up with Jeff the Land Shark, the healing effect inside the bubble is enhanced, and any excess healing converts into Bonus Health."}]},
+{n:"Magik",r:"Duelist",t:[
+{a:"Chain of Cyttorak",p:"Doctor Strange",b:"Chain of Cyttorak can tether two enemies simultaneously, dragging both targets to the same location.",e:"When teaming up with Doctor Strange, Chain of Cyttorak can tether multiple enemies at once, pulling the entire group to a singular point."},
+{a:"Void Pentagram",p:"The Hood",b:"Casting Stepping Discs within a Void Magic Circle refunds energy, and each use of Stepping Discs summons a Limbo Demon.",e:"When teaming up with The Hood, the summoned Limbo Demons have heavily increased Health and a wider attack range."}]},
+{n:"Moon Knight",r:"Duelist",t:[
+{a:"Luminous Moon",p:"Cloak & Dagger",b:"Enter Phased state and dash forward. Upon concluding, emit a Light Energy Healing Wave that heals Moon Knight and nearby allies.",e:"When teaming up with Cloak & Dagger, the Phased state duration is extended, the dash distance increases, and the Light Energy Healing Wave boasts a larger radius and stronger healing output."},
+{a:"Blood Moon",p:"Elsa Bloodstone",b:"Deploy an Ankh Trap. Upon triggering, an Ankh materializes at the location, while summoning a single Talon of Khonshu to Launch enemies toward the trap's center.",e:"When teaming up with Elsa Bloodstone, triggering the trap summons multiple Talons of Khonshu to bombard the area."}]},
+{n:"Luna Snow",r:"Strategist",t:[
+{a:"Atlas Bond",p:"White Fox",b:"Unleash a spirit fox forward that heals allies in its path.",e:"When teaming up with White Fox, the spirit fox automatically returns after reaching its maximum distance."},
+{a:"Duality Dance",p:"Adam Warlock",b:"Cast Soul Bond to tether all characters within range. Attacking tethered enemies or healing linked allies restores your Health.",e:"When teaming up with Adam Warlock, scoring critical hits with Light & Dark Ice reduces the cooldowns of Absolute Zero and Ice Arts."}]},
+{n:"Squirrel Girl",r:"Duelist",t:[
+{a:"Squirrel Missile",p:"Iron Man",b:"Gain the Squirrel Missile ability. Squirrel Girl directs a squirrel to ride Iron Man's nanotech glove as a homing missile. Upon hit, the squirrel flees just before a fiery explosion.",e:"When teaming up with Iron Man, using Squirrel Blockade simultaneously fires a Squirrel Missile."},
+{a:"ESU Alumnus",p:"Spider-Man",b:"Spider-Man gives Squirrel Girl a web bomb. She can launch it to unleash an explosion upon contact with the environment or an enemy, briefly Slowing and damaging enemies caught in the blast.",e:"When teaming up with Spider-Man, Squirrel Girl receives more Web Fluid. After throwing Webbed Acorn, viscous web fluid coats the ground alongside the explosion, leaving behind a sticky Web Area. Enemies within suffer a continuous Slow that scales into a Stun if they linger too long."}]},
+{n:"Black Widow",r:"Duelist",t:[
+{a:"Allied Agents",p:"Hawkeye",b:"Landing hits with Red Room Rifle builds Focus. At three stacks, enter a Focused state where the next bullet gains the Hunter's Sight effect, granting Damage Boost and pierce effects. Gain bonus health based on the damage dealt in the Focused state.",e:"When teaming up with Hawkeye, landing a critical hit prevents the Focused state from expiring, allowing continuous enhanced fire until missing a crit."},
+{a:"Burning Bullets",p:"Phoenix",b:"Activation grants the Red Room Rifle a Fire Rate Boost. Additionally, the Plasma Cannon projectile becomes a hitscan laser that no longer requires charging.",e:"When teaming up with Phoenix, her Plasma Cannon gains a second ability charge."}]},
+{n:"Iron Man",r:"Duelist",t:[
+{a:"Gamma Charge",p:"Bruce Banner",b:"Upgrade Armor Overdrive to Gamma Overdrive. In this state, Iron Man gains a Gamma Shield and can fire stronger Repulsor Blasts and Unibeams.",e:"When teaming up with Hulk, releasing Invincible Pulse Cannon generates a Gamma Shield and heavily infuses the blast, creating a Gamma Pulse Cannon. Its radiation creates a damage increase while the projectile flies."},
+{a:"Thunder Overdrive",p:"Thor",b:"Enhance Unibeam both in and out of Armor Overdrive. When fired, a ring of volatile lightning energy forms, dealing bonus damage to enemies caught near the beam's edge.",e:"When teaming up with Thor, Armor Overdrive cooldown is massively reduced."}]},
+{n:"Venom",r:"Vanguard",t:[
+{a:"Blood Leech",p:"Blade",b:"Cellular Corrosion new effect: while tethered to enemies, continuously siphon health from every linked target, restoring Venom's Health.",e:"When teaming up with Blade, Venom gains a burst of one-time healing when using certain specific abilities."},
+{a:"Abyssal Flames",p:"Phoenix",b:"Ignite the symbiote with Phoenix Flames for a duration, replacing Dark Predation with a sweeping Avian Claw frontal slash.",e:"When teaming up with Phoenix, Venom's Phoenix Force is enhanced: every Avian Claw applies a Spark. Upon reaching three stacks, the Sparks detonate."}]},
+{n:"Spider-Man",r:"Duelist",t:[
+{a:"Symbiote Bond",p:"Venom",b:"Venom shares a part of his symbiote with Spider-Man, activating their symbiote abilities. Spider-Man can convert the symbiotes into explosive spikes that inflict harm on nearby enemies and relentlessly drive them back.",e:"When teaming up with Venom, this triggers additional Touch of Klyntar tendrils that continuously tether and damage enemies on top of the base effect."},
+{a:"Parker Power-Up",p:"Peni Parker",b:"Peni Parker whips up a Sticky Spider-Bomb for Spider-Man! Prime it, then toss it before the timer's up for a blast that damages nearby enemies and attaches a Spider-Tracer to them. If not thrown in time, it explodes on Spider-Man, recharging all Web-Cluster shots.",e:"When teaming up with Peni Parker, Spider-Tracers applied by Web-Cluster are upgraded. Detonating these upgraded marks generates Bonus Health for Spider-Man."}]},
+{n:"Magneto",r:"Vanguard",t:[
+{a:"Metallic Chaos",p:"Scarlet Witch",b:"Swing a colossal Chaos Greatsword forward to inflict damage.",e:"When teaming up with Scarlet Witch, Mag-Cannon transforms into a charged ability that consumes his passive energy bar. For every tick of energy burned, a Chaos Greatsword is fired, damaging enemies. The Metallic Chaos projectile has a minor Launch Up effect on enemies."},
+{a:"Magnetic Resonance",p:"Emma Frost",b:"Cast a magnetic projection that mimics Magneto's movement and ability casts perfectly from the enemy's perspective.",e:"When teaming up with Emma Frost, the magnetic projection receives a massive Health bump and will persist indefinitely unless destroyed or manually recalled."}]},
+{n:"Scarlet Witch",r:"Duelist",t:[
+{a:"Sorcerers Supreme",p:"Doctor Strange",b:"Chthonian Burst is replaced with Mystic Burst upon activation. Hold down the attack button to unleash a rapid, relentless salvo of magical missiles in the target direction.",e:"When teaming up with Doctor Strange, Mystic Burst becomes a toggle-type ability. When toggled on, Mystic Burst replaces Chthonian Burst, allowing magic missiles to be fired freely with no energy cost."},
+{a:"Hex Fireworks",p:"Jubilee",b:"Infuse firework energy into the Dark Seal forcefield, turning it into a Plasmoid Seal, allowing for a secondary blast. After expanding the Plasmoid Seal, pressing the E key again while it persists will detonate the fireworks, dealing damage and inflicting Vulnerability.",e:"When teaming up with Jubilee, Scarlet Witch receives constant healing from the firework energy while using Mystic Projection."}]},
+{n:"Thor",r:"Vanguard",t:[
+{a:"Ragnarok Rebirth",p:"Hela",b:"Receiving fatal damage prevents immediate defeat; Thor gains a decaying pool of Bonus Health. If he participates in a KO during this time, he resurrects and recovers a small amount of Health.",e:"When teaming up with Hela, if either of them participates in a KO, Thor instantly revives, restoring Health equal to his remaining Bonus Health and gaining a Continuous Healing effect."},
+{a:"Divine Armory",p:"Angela",b:"Hurl a Thunder Spear that restores Thorforce for each enemy struck. Afterward, Thor can leap to the spear's explosion point, dealing a second wave of damage to all enemies within range.",e:"When teaming up with Angela, leaping to the Thunder Spear grants Bonus Health."}]},
+{n:"Winter Soldier",r:"Duelist",t:[
+{a:"Timeless Veterans",p:"The Punisher",b:"Unlocks the Burst Spike ability. Using the bionic arm emits forward electricity, dealing damage and Knocking Back enemies.",e:"When teaming up with The Punisher, the electric burst applies a Grounded effect and Knocks Back enemies even further."},
+{a:"Expert Instinct",p:"Elsa Bloodstone",b:"Securing or participating in a KO grants a stack of Culling Instinct. Each stack reduces the cooldowns of Winter Soldier's other abilities. Stacks are lost upon defeat.",e:"When teaming up with Elsa Bloodstone, the Bonus Health generated by Ceaseless Charge is increased."}]},
+{n:"Peni Parker",r:"Vanguard",t:[
+{a:"Vibranium Mech",p:"Black Panther",b:"Upon activation, briefly grants Cyber-Web Cluster an Attack Speed and Damage Boost.",e:"When teaming up with Black Panther, activating the ability deploys a frontal Vibranium Shield, while reducing the Vibranium Energy cost of Cyber-Web Cluster."},
+{a:"Rocket Network",p:"Rocket Raccoon",b:"Deploy an Armored Spider-Nest that periodically drops Spider-Drones and Armor Packs that grant Bonus Health.",e:"When teaming up with Rocket Raccoon, the Armored Spider-Nest passively regenerates its own Health. Furthermore, Rocket's B.R.B. will generate Cyber-Webs, and spawn both Spider-Drones and Arachno-Mines."}]},
+{n:"Star-Lord",r:"Duelist",t:[
+{a:"Flora Munitions",p:"Groot",b:"Gain a new ability to toss Twisted Thorn Seeds forward. Upon landing, they rapidly Sprout and take root, generating Thorn Snares around the area. Enemies stepping on a snare take damage and suffer a Root effect.",e:"When teaming up with Groot, the number of Thorn Snares deployed increases, and the damage dealt when an enemy steps on them is boosted."},
+{a:"Star-Soul",p:"Adam Warlock",b:"Gain a new ability to place a Telekinetic Beacon. You can teleport back to the location where the beacon is deployed from anywhere on the map. Upon defeat, Star-Lord will cocoon and respawn at the Telekinetic Beacon's coordinates.",e:"When teaming up with Adam Warlock, every time Star-Lord participates in a KO, Telekinetic Beacon cooldown is reduced."}]},
+{n:"Namor",r:"Duelist",t:[
+{a:"Chilling Charisma",p:"Luna Snow",b:"Gain a new ability to summon a Frost Tide forward. The wave damages, Pushes Back, and inflicts a Slow on all enemies hit.",e:"When teaming up with Luna Snow, the Frost Tide gains 1 charge and crashes down upon reaching its maximum range, dealing area damage and Slowing enemies caught near the endpoint."},
+{a:"Gamma Monstro",p:"Bruce Banner",b:"Summon an extra Gamma Monstro that continuously damages the nearest enemy. Upon landing critical hits, the Gamma Monstro gains increased Attack Speed. Hitting an enemy with Wrath of the Seven Seas prompts it to fire a powerful beam.",e:"When teaming up with Hulk, casting Blessing of the Deep creates a water barrier infused with Gamma energy. Standing inside accelerates the Gamma Monstro cooldown and grants it a Damage Boost."}]},
+{n:"Adam Warlock",r:"Strategist",t:[
+{a:"Cosmic Cyclone",p:"Storm",b:"Teammates linked by Soul Bond receive a Speed Boost.",e:"When teaming up with Storm, linked teammates additionally gain a Damage Boost."},
+{a:"Flawless Design",p:"Ultron",b:"Cosmic Cluster now provides healing to allies.",e:"When teaming up with Ultron, Cosmic Cluster creates an explosion upon impact."}]},
+{n:"Jeff the Land Shark",r:"Strategist",t:[
+{a:"Guardian of the Deep",p:"Venom",b:"Shoot out healing tendrils; linked allies receive Continuous Healing, and excess healing is converted into Bonus Health.",e:"When teaming up with Venom, symbiote tendrils can also lash out at nearby enemies within range, inflicting continuous damage."},
+{a:"Mr Pool's Interdimensional Toy Box",p:"Deadpool",b:"Gain a new ability to spit out a Deadpool Plushie. The plushie continuously Taunts nearby enemies while spraying a healing mist onto surrounding allies.",e:"When teaming up with Deadpool, the Deadpool Plushie asserts a much stronger Taunt while concurrently damaging enemies caught in its radius."}]},
+{n:"Psylocke",r:"Duelist",t:[
+{a:"Light & Dark Arts",p:"Cloak & Dagger",b:"Unleash a ring of Light Darts in all directions that damage enemies and restore Psylocke's Health upon impact, leaving behind a Shadow Domain. Staying inside the domain for a short time will re-enter Stealth.",e:"When teaming up with Cloak & Dagger, the radius of the Shadow Domain expands, and each time re-entering Stealth, the Light Darts are fired in all directions again."},
+{a:"Mental Projection",p:"Emma Frost",b:"Create an illusory projection that automatically dashes forward to use Psi-Blade Dash, while Psylocke enters Stealth. If Psylocke attacks, the illusion mimics her strikes.",e:"When teaming up with Emma Frost, Psylocke's mental powers are elevated, allowing her to reactivate the ability to instantly swap places with her illusion."}]},
+{n:"Wolverine",r:"Duelist",t:[
+{a:"Pair of Threes",p:"Gambit",b:"Upon activation, Wolverine receives Kinetic Enhancement, gaining increased Movement Speed and a Jump Boost. Attacking enemies applies Kinetic Particles that detonate after a short delay for bonus damage. The effect lasts for a duration.",e:"When teaming up with Gambit, Wolverine receives Continuous Healing for the entire duration of the ability."},
+{a:"Blast Stash",p:"Cyclops",b:"Activation extends the attack range of Savage Claw and Berserk Claw Strike. Vicious Rampage is replaced with Kinetic Claws, granting a brief forward lunge that unleashes a flurry of slashes around.",e:"When teaming up with Cyclops, Blast Slash is permanently active."}]},
+{n:"Iron Fist",r:"Duelist",t:[
+{a:"Kumiho Palm",p:"White Fox",b:"Hitting an enemy with Yat Jee Chung Kuen provides a burst of healing to nearby allies.",e:"When teaming up with White Fox, the lock-on distance for Yat Jee Chung Kuen is significantly increased."},
+{a:"Iron & Stone",p:"The Thing",b:"Unleash a powerful uppercut to Launch Up enemies.",e:"When teaming up with The Thing, unleashing the uppercut can be chained directly into a sweeping leg sweep for a follow-up attack."}]},
+{n:"Invisible Woman",r:"Strategist",t:[
+{a:"United Siblings",p:"Human Torch",b:"Generate a Flame Shield for a targeted ally that blocks incoming damage while providing a Continuous Healing aura to everyone nearby. Projectiles from teammates shot through the Flame Shield receive a Damage Boost. Enemies that pass through the shield are Slowed.",e:"When teaming up with Human Torch, the Flame Shield boasts a larger radius and heavily increased shield value."},
+{a:"First Family",p:"Mister Fantastic",b:"Invisible Woman and surrounding allies enter Invisible state, gaining healing and a Speed Boost. The effect ends if they take damage or the duration expires. Disengaging from combat for a duration will reenter the Invisible state.",e:"When teaming up with Mister Fantastic, the healing and Speed Boost effects are enhanced, and the Invisible state duration is increased."}]},
+{n:"Mister Fantastic",r:"Duelist",t:[
+{a:"Fantastic Amplifier",p:"Rocket Raccoon",b:"Equips the Fantastic Amplifier. For the duration, Mister Fantastic's maximum Elasticity is increased, and he can actively enter Inflation State.",e:"When teaming up with Rocket Raccoon, Brainiac Bounce Launches hit enemies."},
+{a:"Clobbering Research Dept.",p:"The Thing",b:"In brawler stance, Stretch Punch becomes a charged ability, firing a forward Brawling Punch. Hitting an enemy grants Bonus Health scaling with damage, and a full charge Launches hit enemies.",e:"When teaming up with The Thing, while in the brawling stance, Distended Grip also becomes a charged ability, slamming down a Distended Hammer. Hitting enemies grants Bonus Health based on damage, and also Launches enemies at full charge."}]},
+{n:"The Thing",r:"Vanguard",t:[
+{a:"Two in One",p:"Human Torch",b:"Enter an enhanced state upon activation. For the duration, The Thing's fists are violently engulfed in flames. Every Rocky Jab deals splash damage, and every Stone Haymaker creates an explosion, dealing damage in a frontal cone.",e:"When teaming up with Human Torch, Human Torch can lift The Thing into the air and slam him down, dealing damage and Stun to enemies. The Thing then automatically enters his flaming enhanced state upon landing."},
+{a:"Unbreakable Forces",p:"Invisible Woman",b:"Generate a layer of Psionic Armor upon activation, granting Bonus Health scaling off currently missing Health.",e:"When teaming up with Invisible Woman, the Psionic Armor is fortified. While active, every time The Thing takes a set amount of damage, the armor pulses out a wave of area healing for allies. Furthermore, the conversion ratio for missing Health into Bonus Health is increased."}]},
+{n:"Human Torch",r:"Duelist",t:[
+{a:"Fiery Sparks",p:"Jubilee",b:"Passively detect enemies in the immediate vicinity and launch tracking Firework Sparks to chip away their health.",e:"When teaming up with Jubilee, successfully landing a Firework Spark on an enemy grants Human Torch Bonus Health."},
+{a:"Storming Ignition",p:"Storm",b:"Unleash a storm-driven blaze of fire forward, generating a persistent Fire Vortex upon impact that continuously damages and pulls in enemies.",e:"When teaming up with Storm, her Omega Hurricane ignites into a Burning Hurricane if it crosses a Flame Tornado. Furthermore, any Omega Hurricane, Jeff-Nado, or Burning Hurricane that sweeps across a Flame Field left by Human Torch will instantly generate a new Flame Tornado."}]},
+{n:"Ultron",r:"Strategist",t:[
+{a:"Stark Protocol",p:"Iron Man",b:"Upgrade Encephalo-Ray to Nano-Ray, firing multiple damaging nano-projectiles forward.",e:"When teaming up with Iron Man, Imperative: Firewall fires powerful homing missiles at enemies in range, causing area damage."},
+{a:"SP//DR Sync",p:"Peni Parker",b:"Apply Imperative: Patch to all allies.",e:"When teaming up with Peni Parker, Imperative: Firewall applies to all Drones, allowing the ability effects to be triggered multiple times simultaneously."}]},
+{n:"Emma Frost",r:"Vanguard",t:[
+{a:"Iced Out Diamond",p:"Luna Snow",b:"Project ice energy forward, dealing damage and slowing enemies. In diamond form, condense frost into an Absolute Zero Diamond barrier that blocks enemy attacks and movement.",e:"When teaming up with Luna Snow, entering Diamond Form imbues all damaging abilities with a Slow effect. Telepathic Pulse will also inflict a Slow effect."},
+{a:"Spirit Breaker",p:"Mantis",b:"Damaging an enemy's sentience directly converts that damage into Bonus Health.",e:"When teaming up with Mantis, shattering a sentience grants one-time Bonus Health while simultaneously reducing the cooldown of Psychic Spear."}]},
+{n:"Phoenix",r:"Duelist",t:[
+{a:"Circle of Life",p:"Hela",b:"Psionic Detonation is replaced by Phoenix Netherfire, applying a Telekinetic Mark to the targeted location. Upon hitting, it triggers an initial small explosion that briefly Stuns enemies, followed by two larger explosions. Reduces Phoenix Netherfire cooldown. Every single blast inflicts Sparks onto the enemies.",e:"When teaming up with Hela, every blast in the sequence applies multiple stacks of Sparks to enemies caught within."},
+{a:"Telekinetic Beatdown",p:"Rogue",b:"Fire a telekinetic shockwave forward. If it lands, the Phoenix Force rushes the enemy and delivers a powerful punch. If there are other targets nearby, the Phoenix Force rapidly blinks between them to strike them as well, inflicting a Spark on each victim while healing Phoenix.",e:"When teaming up with Rogue, add an additional Spark stack, gain more healing, and increase the maximum number of strikes."}]},
+{n:"Blade",r:"Duelist",t:[
+{a:"Blade of Konshu",p:"Moon Knight",b:"Perform a heavy forward cleave with the Ancestral Sword while performing a short dash. At the end of the dash, swiftly slash four times, each strike sending a Darkmoon Blade forward. When a Darkmoon Blade hits an enemy, it bounces to nearby targets.",e:"When teaming up with Moon Knight, each Whirlwind Slash triggered generates one additional Darkmoon Blade."},
+{a:"Bleed for Battle",p:"Captain America",b:"For every set amount of damage taken, Blade builds a stack of Bloodline Awakening.",e:"When teaming up with Captain America, taking critical damage instantly triggers the Bloodline Awakening state, gaining bonus stacks while raising the overall stack cap."}]},
+{n:"Angela",r:"Vanguard",t:[
+{a:"Odin's Unacknowledged",p:"Loki",b:"Project an Illusion forward. The illusion utilizes Assassin's Charge to thrust at enemies. Enemies struck head-on will be carried through the air for a short while.",e:"When teaming up with Loki, the ability gains two charges."},
+{a:"Asgardians of the Galaxy",p:"Star-Lord",b:"Activation grants Reveal within a targeted area. Activating the ability again performs a slam attack; enemies hit by the slam are Grounded.",e:"When teaming up with Star-Lord, Angela gains Bonus Health scaling with the number of enemies struck by the slam."}]},
+{n:"Daredevil",r:"Duelist",t:[
+{a:"Comprehensive Defense",p:"Iron Fist",b:"Objection! is enhanced. Whirling billy clubs now damage all enemies in range while deflecting Projectiles from all directions. Successfully deflecting attacks recovers Fury.",e:"When teaming up with Iron Fist, Daredevil passively recovers Health for the entire duration of the ability."},
+{a:"Devilish Affair",p:"Black Widow",b:"Swings Devil's Chain in a criss-cross pattern, dealing damage to enemies in front and inflicting a Slow.",e:"When teaming up with Black Widow, the damage radius is expanded, and landing hits recovers Fury."}]},
+{n:"Gambit",r:"Duelist",t:[
+{a:"Favorable Odds",p:"Magneto",b:"Throw two magnetic playing cards forward. Upon hitting the environment or a character, the two cards magnetically repel and unfurl, spinning in place for a duration. They heal allies they hit, while damaging and Launching enemies.",e:"When teaming up with Magneto, after the duration ends, the magnetic poles of the two cards reverse. They violently slam back together and explode, providing an extra burst of healing to allies and damage to enemies."},
+{a:"Sparkling Staff",p:"Jubilee",b:"Twirl your firework-energy enhanced bo staff. The radiating firework sparks provide healing to nearby allies. Concurrently, the staff deals damage to close-range enemies, and the rapid spinning blocks incoming damage from most projectiles. Deflecting a projectile with Sparkling Staff restores one card.",e:"When teaming up with Jubilee, both Bayou Bash and Big Easy Impact gain an additional Continuous Healing aura."}]},
+{n:"Rogue",r:"Strategist",t:[
+{a:"Mr. & Mrs. X",p:"Gambit",b:"After activation, every attack triggers a kinetic explosion, dealing area damage to surrounding enemies while simultaneously healing nearby allies.",e:"When teaming up with Gambit, Rogue remains permanently locked in the \u201cHearts as One\u201d state."},
+{a:"Explosive Entanglement",p:"Magneto",b:"Defensive Stance is fortified. Activating the ability expands a magnetic field, drastically boosting the Damage Reduction ratio of Defensive Stance. Furthermore, all damage absorbed by the field is converted directly into damage for Southern Brawl.",e:"When teaming up with Magneto, Southern Brawl Knocks back enemies. Extra damage is dealt if they're propelled into a wall."}]},
+{n:"Deadpool",r:"Duelist",t:[
+{a:"Gumbo Chimichangas",p:"Gambit",b:"Activate for kinetic energy, propelling Deadpool in a forward leap. Upon landing, Duelist/Vanguard Deadpool scatters a ring of kinetically charged Chimichangas that deal damage to enemies. Strategist Deadpool's Chimichangas additionally heal allies.",e:"When teaming up with Gambit, the kinetic energy causes Deadpool's landing to inflict a Stun effect on enemies in the blast radius."},
+{a:"\"Hel-Yeah, Honey\"",p:"Hela",b:"Receive upgrades from Hel, allowing the Desert Eagles or Katanas to be upgraded one additional time. Hel-Yeah Desert Eagles: Duelist, Vanguard, and Strategist gain pierce, and the thought bubbles transform into homing death-rattle bubbles. Strategist death-rattle bubbles also home in on allies, exploding to provide healing. Hel-Yeah Katanas: Every strike injects undead energy into the enemy. Hitting an enemy three times with the Katanas detonates the energy, dealing percentage-based true damage scaling off their max Health.",e:"When teaming up with Hela, BOTH the Desert Eagles and Katanas can be upgraded one extra time."}]},
+{n:"Elsa Bloodstone",r:"Strategist",t:[
+{a:"Prehistoric Trap",p:"Devil Dinosaur",b:"After deploying the Smoky Snare trap, Diablo will monitor the area. If enemies approach, Diablo Immobilizes and Damages them. He also releases a lethal gas, causing continuous area damage.",e:"When teaming up with Devil Dinosaur, reduce Smoky Snare's cooldown."},
+{a:"Loudmouth Mercs",p:"Deadpool",b:"Living Bullet changes to special rounds that Taunt targets with Deadpool's chatter, while Slowing, and damaging nearby enemies over time. After a timer, the bullet auto-recalls, healing Elsa based on the damage dealt while adding one extra gauge block to her Inherited Instinct passive cap.",e:"When teaming up with Deadpool, Deadpool breaks the fourth wall, significantly boosting Instinct acquisition rate."}]},
+{n:"White Fox",r:"Duelist",t:[
+{a:"Lucky Loan",p:"Black Cat",b:"White Fox receives an Orb of Life from Black Cat. Upon use, it recovers Spirit Tail Energy and converts life energy into Nine-Tailed Aura that shoots out in all directions. This automatically tracks nearby allies and enemies, granting Speed and Healing to allies while damaging and Slowing enemies.",e:"When teaming up with Black Cat, using the Orb triggers a state where Spirit Tail Energy is no longer consumed for a duration, allowing free use of Spectral Surge and Fox Form Awakening."},
+{a:"Psionic Fox",p:"Psylocke",b:"Activating Fox Form Awakening no longer consumes Spirit Tail energy, and grants the maximum possible duration immediately upon use.",e:"When teaming up with Psylocke, the cooldown for Fox Form Awakening is drastically reduced."}]},
+{n:"Black Cat",r:"Strategist",t:[
+{a:"Feline Alliance",p:"Black Panther",b:"Taking damage accumulates Vibranium Energy. Upon reaching a specific threshold, Black Cat can unleash a violent explosion, damaging and Knocking back surrounding enemies while gaining a brief Speed Boost and Bonus Health. She gains 50 Fortune per enemy hit, capped at 100.",e:"When teaming up with Black Panther, this explosion is no longer restricted by the energy threshold and can be triggered at any time."},
+{a:"Binding Tides",p:"Spider-Man",b:"Turn of Fortune is replaced by Spider-Web Grapple, which has 2 charges. Landing the grapple on an enemy steals Fortune and applies a Spider-Tracer. If Black Cat hits an enemy carrying a Spider-Tracer with any other ability, she triggers the mark to deal bonus damage.",e:"When teaming up with Spider-Man, using Spider-Web Grapple to hit an enemy already marked with a Spider-Tracer temporarily Immobilizes them in place."}]},
+{n:"Devil Dinosaur",r:"Duelist",t:[
+{a:"Surf & Turf",p:"Jeff the Land Shark",b:"Impact Beam is replaced by a frontal water spray. This stream damages enemies while providing healing to teammates.",e:"When teaming up with Jeff the Land Shark, Jeff can ride atop Devil Dinosaur's head. While riding, both gain some Damage Reduction and are swirled in therapeutic waters, receiving Continuous Healing."},
+{a:"Primal Punishment",p:"The Punisher",b:"Adds a new ability. Upon activation, Primal Bite is replaced. Devil Dinosaur gains two magnetic cannons that can be fired forward; the cannonballs detonate when hitting enemies or the environment, applying Bleed.",e:"When teaming up with The Punisher, the duo can request an interaction. Once accepted, The Punisher rides atop Devil Dinosaur. While mounted, Devil Dinosaur absorbs a portion of all damage inflicted on The Punisher."}]},
+{n:"Cyclops",r:"Duelist",t:[
+{a:"Slim and Red",p:"Phoenix",b:"Hitting an enemy with Ricochet Force summons the Phoenix Force to ignite them, causing continuous burn damage over a set duration. Hitting an ignited target with Optic Blast or Concussive Beam instantly triggers a percentage of the remaining burn damage as a single burst.",e:"When teaming up with Phoenix, Spark detonations reduce the cooldown of Ricochet Force."},
+{a:"Kinetic Bros",p:"Gambit",b:"Release stored kinetic energy to enter an enhanced state for a duration. While active, Cyclops gains significantly increased movement speed and jump height.",e:"When teaming up with Gambit, during the enhanced state, the attack speeds for both Optic Blast and Concussive Beam are increased."}]},
+{n:"Jubilee",r:"Duelist",t:[
+{a:"Hellfire Sparks",p:"The Hood",b:"When Attack Speed is enhanced, Energy Plasmoids transform into a hitscan attack that grants self-healing on hit and is capable of dealing critical hits.",e:"When teaming up with The Hood, the Void Magic Mark is never cleared, allowing her to indefinitely sustain the hitscan attack form."},
+{a:"Vampiric Kin",p:"Blade",b:"Deploy a Vampiric Field. Allies standing within the field gain Life Steal when attacking enemies and get healed.",e:"When teaming up with Blade, allies inside the field receive an additional Continuous Healing effect."}]},
+{n:"The Hood",r:"Duelist",t:[
+{a:"Chaos Collision",p:"Scarlet Witch",b:"Gain a New Ability. Create an arcane zone that continuously damages enemies and applies stacking Damage and Healing Reduction. Reactivate to teleport to the zone's center.",e:"When teaming up with Scarlet Witch, after teleporting, unleash a magical shockwave, dealing one-time damage to nearby enemies while launching them towards The Hood."},
+{a:"New Moon's Shadow",p:"Moon Knight",b:"Enhances Abyssal Veil into a Lunar Barrier that blocks projectiles. Upon breaking, it detonates, damaging enemies. Enemies passing through it also take damage.",e:"When teaming up with Moon Knight, the Lunar Barrier has greater shield value, and The Hood's attacks that pass through it gain a bounce effect."}]},
+{n:"Gorr, the God Butcher",r:"Duelist",t:[
+{a:"Ragnarok",p:"Hela",b:"Gorr can morph the All-Black weapon into a scythe and execute a sweeping strike, damaging and grounding nearby enemies. The weapon stays in scythe form for a short duration.",e:"When teaming up with Hela, the scythe's attack range is increased. Each hit scatters symbiote fragments, granting Gorr and nearby allies bonus health."},
+{a:"Hive Mind",p:"Venom",b:"Gorr gets a Symbiote Claw to fire, dealing piercing damage to enemies in its path. Upon reaching max distance, it retracts, launching caught enemies toward Gorr.",e:"When teaming up with Venom, the Black Berserkers receive a small Damage Boost and apply a Slow effect to enemies they strike."}]},
+{n:"Nightcrawler",r:"Strategist",t:[
+{a:"Protective Siblings",p:"Rogue",b:"Rogue infuses Nightcrawler with Chronovium Power. Upon activation, briefly vanish, and the energy radiates outward from your vanishing point, damaging enemies and healing allies. After a short delay, reappear above your original location, slamming down with three swords to deal secondary damage to enemies in range.",e:"When teaming up with Rogue, the Chronovium Power is recalled after the downward thrust. The recall heals allies, damages enemies, and Launches enemies toward you."},
+{a:"Hope & Soul",p:"Magik",b:"Magik empowers Nightcrawler with Limbo's demonic magic. Each spatial warp (all 3 stages of Smoke Shift, both stages of Tandem Teleport, or the single stage of Swift Intervention) generates a spell field that damages enemies and heals allies.",e:"When teaming up with Magik, every warp also coalesces demonic armor, granting Bonus Health."}]},
+{n:"Dracula",r:"Duelist",t:[
+{a:"Vampiric Verses",p:"Doctor Strange",b:"Launch multiple piercing blood swords that deal damage and apply Corrosion to enemies in their path, stopping and spinning in place upon reaching maximum distance or hitting terrain.",e:"When teaming up with Doctor Strange, recast the ability to recall the blood swords, dealing damage and applying Corrosion to all foes in their path."},
+{a:"Feast of Fangs",p:"Wolverine",b:"Continuously generate Blood for a period when Health drops below half.",e:"When teaming up with Wolverine, Dracula's maximum Blood Crystal cap is increased, and he generates even more Blood when Health drops below half."}]}
 ];
-const byId = id => GAMES.find(g => g.id === id);
 const $ = id => document.getElementById(id);
-const fromGameEl=$('fromGame'), toGameEl=$('toGame'), fromSensEl=$('fromSens'),
-      fromDpiEl=$('fromDpi'), toDpiEl=$('toDpi');
+const ROLE_CLASS = { Vanguard:"role-v", Duelist:"role-d", Strategist:"role-s" };
+const byName = n => HEROES.find(h => h.n === n);
+let currentRole = "All";
+let selected = null;
 
-GAMES.forEach(g=>{
-  const o1=document.createElement('option'); o1.value=g.id; o1.textContent=g.name; fromGameEl.appendChild(o1);
-  const o2=document.createElement('option'); o2.value=g.id; o2.textContent=g.name; toGameEl.appendChild(o2);
-});
-fromGameEl.value='valorant'; toGameEl.value='marvel-rivals';
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-function fmt(v,dec){ return v.toFixed(dec); }
-function convert(){
-  const from=byId(fromGameEl.value), to=byId(toGameEl.value);
-  const sens=parseFloat(fromSensEl.value), dpi=parseFloat(fromDpiEl.value)||800, dpiTo=parseFloat(toDpiEl.value)||dpi;
-  if(!from||!to||!(sens>0)){ $('resultValue').textContent='—'; return; }
-  const target=sens*(from.yaw/to.yaw)*(dpi/dpiTo);
-  const cm=360/(sens*dpi*from.yaw)*2.54;
-  $('resultLabel').textContent=to.name+' sensitivity';
-  $('resultValue').textContent=fmt(target,to.dec)+(to.unit||'');
-  $('resultDetail').textContent=from.name+' '+fmt(sens,from.dec)+(from.unit||'')+' at '+dpi+' DPI → '+to.name+' at '+dpiTo+' DPI';
-  $('cm360').textContent=cm.toFixed(1)+' cm';
-  $('in360').textContent=(cm/2.54).toFixed(1)+' in';
-  $('edpiFrom').textContent=Math.round(sens*dpi).toLocaleString();
-  $('edpiTo').textContent=Math.round(target*dpiTo).toLocaleString();
-  // same turn in every game at source DPI
-  const tb=document.querySelector('#allTable tbody'); tb.innerHTML='';
-  GAMES.forEach(g=>{
-    const s=sens*(from.yaw/g.yaw);
-    const tr=document.createElement('tr');
-    tr.innerHTML='<td>'+g.name+(g.id==='pubg'?' *':'')+'</td><td class="num">'+fmt(s,g.dec)+(g.unit||'')+'</td><td class="num">'+Math.round(s*dpi).toLocaleString()+'</td>';
-    tb.appendChild(tr);
+function renderGrid(){
+  const q = $("q").value.trim().toLowerCase();
+  const grid = $("heroGrid"); grid.innerHTML = "";
+  const list = HEROES.filter(h => (currentRole === "All" || h.r === currentRole) && (!q || h.n.toLowerCase().includes(q)))
+    .sort((a,b) => a.n.localeCompare(b.n));
+  if(!list.length){ grid.innerHTML = '<p class="noresult">No heroes match that search.</p>'; return; }
+  list.forEach(h => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hero" + (selected === h.n ? " on" : "");
+    b.innerHTML = esc(h.n) + "<small>" + h.r + "</small>";
+    b.addEventListener("click", () => showHero(h.n));
+    grid.appendChild(b);
   });
-  window._lastTarget=fmt(target,to.dec)+(to.unit||'');
 }
-[fromGameEl,toGameEl,fromSensEl,fromDpiEl,toDpiEl].forEach(el=>el.addEventListener('input',convert));
-$('swapBtn').addEventListener('click',()=>{
-  const f=fromGameEl.value; fromGameEl.value=toGameEl.value; toGameEl.value=f;
-  const d=fromDpiEl.value; fromDpiEl.value=toDpiEl.value; toDpiEl.value=d;
-  convert();
-});
-$('copyBtn').addEventListener('click',async()=>{
-  try{ await navigator.clipboard.writeText(window._lastTarget||''); $('copyBtn').textContent='Copied!'; }
-  catch(e){ $('copyBtn').textContent='Copy failed — select the number'; }
-  setTimeout(()=>$('copyBtn').textContent='Copy sensitivity',1500);
-});
-// yaw table
-const yt=$('yawTable');
-GAMES.forEach(g=>{
-  const tr=document.createElement('tr');
-  tr.innerHTML='<td>'+g.name+(g.id==='pubg'?' * (approximate — non-linear slider)':'')+(g.id==='fortnite'?' (per 1%)':'')+'</td><td class="num">'+g.yaw+'</td>';
-  yt.appendChild(tr);
-});
-// common conversion chips
-const COMMON=[
-  {label:'Valorant 0.4 → Marvel Rivals', from:'valorant', sens:0.4},
-  {label:'CS2 1.0 → Marvel Rivals', from:'cs2', sens:1.0},
-  {label:'Overwatch 2 5.0 → Marvel Rivals', from:'overwatch2', sens:5.0},
-  {label:'Apex 1.5 → Marvel Rivals', from:'apex', sens:1.5},
-  {label:'Fortnite 6% → Marvel Rivals', from:'fortnite', sens:6},
-  {label:'Valorant 0.35 → Marvel Rivals', from:'valorant', sens:0.35}
-];
-const chipsEl=$('chips');
-COMMON.forEach(c=>{
-  const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c.label;
-  b.addEventListener('click',()=>{
-    fromGameEl.value=c.from; fromSensEl.value=c.sens; toGameEl.value='marvel-rivals';
-    convert(); window.scrollTo({top:0,behavior:'smooth'});
+
+function tuHtml(t, owner){
+  return '<div class="tu"><h3>' + esc(t.a) + ' <span>· with ' + esc(t.p) + '</span></h3>' +
+    '<div class="lbl">Base effect</div><p>' + esc(t.b) + '</p>' +
+    '<div class="lbl enh">Enhanced effect — needs ' + esc(t.p) + ' on your team</div><p>' + esc(t.e) + '</p></div>';
+}
+
+function showHero(name){
+  const h = byName(name); if(!h) return;
+  selected = name;
+  renderGrid();
+  $("detail").innerHTML = '<div class="card"><h2 style="margin-top:0;border:none;padding:0">' + esc(h.n) +
+    ' <span class="tag ' + ROLE_CLASS[h.r] + '">' + h.r + '</span></h2>' +
+    '<p class="sub">Two Team-Up abilities — pick one before the match; swap in the spawn room.</p>' +
+    h.t.map(t => tuHtml(t, h.n)).join("") + '</div>';
+  $("detail").scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+function checkPair(){
+  const a = byName($("heroA").value), b = byName($("heroB").value);
+  const out = $("pairResult");
+  if(!a || !b){ out.innerHTML = ""; return; }
+  if(a.n === b.n){ out.innerHTML = '<p class="noresult">Pick two different heroes.</p>'; return; }
+  const matches = [];
+  a.t.forEach(t => { if(t.p === b.n) matches.push({ owner:a.n, t:t }); });
+  b.t.forEach(t => { if(t.p === a.n) matches.push({ owner:b.n, t:t }); });
+  if(!matches.length){
+    out.innerHTML = '<p class="noresult"><b>' + esc(a.n) + '</b> and <b>' + esc(b.n) + '</b> have no Team-Up together. Each hero only teams up with two specific partners — pick either hero above to see who theirs are.</p>';
+    return;
+  }
+  out.innerHTML = '<p style="margin-top:14px"><b>' + esc(a.n) + '</b> and <b>' + esc(b.n) + '</b> team up' +
+    (matches.length > 1 ? ' (' + matches.length + ' abilities)' : '') + ':</p>' +
+    matches.map(m => '<div class="tu"><h3>' + esc(m.owner) + ' — ' + esc(m.t.a) + ' <span>· with ' + esc(m.t.p) + '</span></h3>' +
+      '<div class="lbl">Base effect</div><p>' + esc(m.t.b) + '</p>' +
+      '<div class="lbl enh">Enhanced effect</div><p>' + esc(m.t.e) + '</p></div>').join("");
+}
+
+$("q").addEventListener("input", renderGrid);
+document.querySelectorAll("#roleFilters .fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#roleFilters .fbtn").forEach(x => x.classList.remove("on"));
+    btn.classList.add("on");
+    currentRole = btn.dataset.role;
+    renderGrid();
   });
-  chipsEl.appendChild(b);
 });
-convert();
+const sorted = HEROES.slice().sort((a,b) => a.n.localeCompare(b.n));
+["heroA","heroB"].forEach((id, i) => {
+  const sel = $(id);
+  sorted.forEach(h => {
+    const o = document.createElement("option");
+    o.value = h.n; o.textContent = h.n + " (" + h.r + ")";
+    sel.appendChild(o);
+  });
+  sel.value = i === 0 ? "Spider-Man" : "Venom";
+});
+$("checkBtn").addEventListener("click", checkPair);
+renderGrid();
 </script>
 </body>
 </html>
