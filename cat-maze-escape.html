@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Cat Maze Escape — a free browser puzzle game. Guide the kitty through 30 garden mazes, collect the fish treats, and find the exit gate." />
+<link rel="icon" href="data:," />
+<title>Cat Maze Escape — 30 Levels</title>
+<style>
+  :root{
+    --bg1:#8fd8f2; --bg2:#c8f2b0; --panel:rgba(255,255,255,.94); --panel2:rgba(255,255,255,.6);
+    --ink:#263238; --muted:#5b6b73; --accent:#e8590c; --accent2:#0ca678; --line:rgba(38,50,56,.14);
+    --shadow:0 10px 28px rgba(31,68,60,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#141c38; --bg2:#0f2e2a; --panel:rgba(36,42,68,.95); --panel2:rgba(36,42,68,.55);
+      --ink:#f2f4ff; --muted:#b9c0d8; --accent:#ffa94d; --accent2:#3ddbb9; --line:rgba(255,255,255,.16);
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 10% 14%, rgba(255,255,255,.4) 0 30px, transparent 31px),
+      radial-gradient(circle at 90% 26%, rgba(255,255,255,.32) 0 38px, transparent 39px),
+      radial-gradient(circle at 82% 86%, rgba(255,255,255,.26) 0 24px, transparent 25px),
+      linear-gradient(170deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:600px;margin:0 auto;padding:10px 14px 118px;}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  h1{font-size:30px;margin:2px 0 2px;letter-spacing:.3px;line-height:1.15;}
+  h1 .sub{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:3px;letter-spacing:0;}
+  .soundBtn{
+    flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .howto{
+    background:var(--panel);border-radius:16px;padding:9px 14px;margin:9px 0 8px;
+    font-size:16px;line-height:1.5;box-shadow:var(--shadow);
+  }
+  .howto b{color:var(--accent);}
+  .levelPicker{
+    background:var(--panel);border-radius:16px;padding:6px 14px 10px;margin:8px 0;box-shadow:var(--shadow);
+  }
+  .levelPicker summary{
+    font-size:17px;font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;
+  }
+  .levelPicker summary .prog{margin-left:auto;font-size:14px;color:var(--muted);font-weight:800;white-space:nowrap;}
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px;margin:6px 0 4px;}
+  .lvlBtn{
+    min-height:44px;padding:4px 2px;border-radius:14px;border:2px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer;line-height:1.15;
+  }
+  .lvlBtn small{display:block;font-size:11px;color:#f5b301;letter-spacing:1px;min-height:13px;}
+  .lvlBtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .lvlBtn.on small{color:#ffe08a;}
+  @media (prefers-color-scheme: dark){ .lvlBtn.on{color:#2b1600;} .lvlBtn.on small{color:#7a4d00;} }
+  .stats{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:6px 0 10px;}
+  .stat{
+    flex:1;min-width:92px;background:var(--panel);border-radius:16px;padding:6px 10px;
+    text-align:center;box-shadow:var(--shadow);
+  }
+  .stat .lab{font-size:14px;color:var(--muted);font-weight:700;}
+  .stat .val{font-size:24px;font-weight:900;line-height:1.25;white-space:nowrap;}
+  .stat .val small{font-size:15px;font-weight:700;color:var(--muted);}
+  #lvlTitle{font-size:17px;padding-top:6px;white-space:normal;line-height:1.2;}
+  .boardWrap{
+    position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:10px;
+  }
+  #maze{
+    display:block;width:100%;aspect-ratio:1/1;border-radius:16px;
+    touch-action:none;cursor:pointer;
+  }
+  .msg{
+    min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:17px;font-weight:800;line-height:1.4;padding:8px 10px;margin-top:10px;
+    background:var(--panel);border-radius:16px;box-shadow:var(--shadow);
+  }
+  .controls{display:flex;gap:14px;align-items:center;margin-top:12px;}
+  .pad{
+    flex:none;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;
+  }
+  .padBtn{
+    border-radius:18px;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:28px;font-weight:900;cursor:pointer;box-shadow:var(--shadow);
+    display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .padBtn:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .padCenter{display:grid;place-items:center;font-size:26px;opacity:.85;}
+  .tools{flex:1;display:grid;grid-template-columns:1fr;gap:8px;}
+  .toolBtn{
+    min-height:58px;border-radius:16px;border:2px solid var(--line);background:var(--panel);
+    color:var(--ink);font-size:16px;font-weight:900;cursor:pointer;padding:6px 4px;line-height:1.25;
+    box-shadow:var(--shadow);
+  }
+  .toolBtn small{display:block;font-size:13px;color:var(--muted);font-weight:700;}
+  .toolBtn:disabled{opacity:.45;cursor:default;}
+  .notes{margin-top:14px;background:var(--panel);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);font-size:16px;line-height:1.65;}
+  .notes summary{font-size:17px;font-weight:900;cursor:pointer;min-height:36px;display:flex;align-items:center;}
+  .notes ul{margin:8px 0 2px;padding-left:22px;}
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,26,34,.55);display:none;place-items:center;z-index:50;padding:20px;
+  }
+  .overlay.show{display:grid;}
+  .card{
+    background:var(--panel);color:var(--ink);border-radius:26px;padding:26px 24px;text-align:center;
+    max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;
+  }
+  .card h2{font-size:30px;margin:4px 0 6px;}
+  .card p{font-size:17px;line-height:1.55;margin:8px 0;color:var(--muted);font-weight:700;}
+  .stars{font-size:44px;letter-spacing:6px;line-height:1.2;color:#f5b301;}
+  .stars .off{opacity:.25;filter:grayscale(1);}
+  .bigBtn{
+    display:block;width:100%;min-height:56px;margin-top:12px;border:none;border-radius:16px;
+    background:var(--accent);color:#fff;font-size:19px;font-weight:900;cursor:pointer;
+  }
+  @media (prefers-color-scheme: dark){ .bigBtn{color:#2b1600;} }
+  .ghostBtn{
+    display:block;width:100%;min-height:52px;margin-top:9px;border-radius:16px;
+    border:2px solid var(--line);background:transparent;color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;
+  }
+  .pawFall{position:absolute;top:-40px;pointer-events:none;animation:pawDrop 2.4s ease-in forwards;}
+  @keyframes pawDrop{to{transform:translateY(460px) rotate(300deg);opacity:0;}}
+  @media (prefers-reduced-motion: reduce){ .pawFall{animation:none;} }
+  /* ---------- Ad spaces: banner / interstitial / rewarded ---------- */
+  .adTag{
+    flex:none;font-size:12px;font-weight:900;letter-spacing:1px;padding:3px 8px;border-radius:6px;
+    background:#263238;color:#ffd166;
+  }
+  .adBanner{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:40;
+    width:min(600px,calc(100% - 20px));
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+    min-height:64px;display:flex;align-items:center;gap:10px;
+    background:var(--panel);border:2px dashed var(--accent);border-radius:16px;
+    padding:8px 14px;box-shadow:var(--shadow);color:var(--ink);
+  }
+  .adBanner b{font-size:15px;display:block;line-height:1.3;}
+  .adBanner small{font-size:13px;color:var(--muted);font-weight:700;line-height:1.35;display:block;}
+  .adBanner .adSize{margin-left:auto;flex:none;font-size:13px;font-weight:900;color:var(--muted);}
+  .adOverlay{
+    position:fixed;inset:0;background:rgba(20,26,34,.72);display:none;place-items:center;z-index:60;padding:20px;
+  }
+  .adOverlay.show{display:grid;}
+  .adCard{
+    background:var(--panel);color:var(--ink);border-radius:26px;padding:18px 20px 22px;
+    max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.4);
+  }
+  .adTop{display:flex;align-items:center;gap:10px;min-height:44px;}
+  .adTop .adCount{font-size:15px;font-weight:800;color:var(--muted);}
+  .adClose{
+    margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);
+    background:transparent;color:var(--ink);font-size:19px;font-weight:900;cursor:pointer;
+  }
+  .adClose:disabled{opacity:.35;cursor:default;}
+  .adCreative{
+    margin-top:10px;border:2px dashed var(--accent);border-radius:20px;text-align:center;
+    padding:30px 18px 26px;background:var(--panel2);
+  }
+  .adCreative h2{font-size:25px;margin:10px 0 6px;}
+  .adCreative p{font-size:15px;line-height:1.55;margin:0;color:var(--muted);font-weight:700;}
+  .adProgress{height:10px;border-radius:999px;background:var(--line);margin-top:16px;overflow:hidden;}
+  .adProgress div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .12s linear;}
+  .adAction:disabled{opacity:.45;cursor:default;}
+  @media (max-width:430px){
+    h1{font-size:27px;}
+    .pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);}
+    .stat .val{font-size:22px;}
+    #lvlTitle{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cat Maze Escape<span class="sub">Help the kitty escape the garden maze · 30 levels</span></h1>
+    <button class="soundBtn" id="soundBtn" type="button">Sound: On</button>
+  </header>
+
+  <div class="howto"><b>Hold an arrow button</b> and the kitty runs, picking up speed as it goes. Or <b>swipe</b> on the maze to dash down a corridor. Reach the <b>exit gate</b> in the bottom-right corner, and grab every <b>fish treat</b> on the way for extra stars.</div>
+
+  <details class="levelPicker" id="levelPicker">
+    <summary>Choose a level<span class="prog" id="progressText"></span></summary>
+    <nav class="levels" id="levels" aria-label="Choose a level"></nav>
+  </details>
+
+  <div class="stats">
+    <div class="stat"><div class="lab" id="lvlName">Level 1</div><div class="val" id="lvlTitle">Little Garden</div></div>
+    <div class="stat"><div class="lab">Fish treats</div><div class="val" id="fishVal">0 <small>/ 3</small></div></div>
+    <div class="stat"><div class="lab">Steps</div><div class="val" id="stepsVal">0</div></div>
+  </div>
+
+  <div class="boardWrap"><canvas id="maze" aria-label="Maze board. Use the arrow buttons or swipe to move the kitty."></canvas></div>
+
+  <div class="msg" id="msg" aria-live="polite"></div>
+
+  <div class="controls">
+    <div class="pad" aria-label="Arrow buttons">
+      <span></span>
+      <button class="padBtn" type="button" data-dir="0" aria-label="Move up">↑</button>
+      <span></span>
+      <button class="padBtn" type="button" data-dir="3" aria-label="Move left">←</button>
+      <span class="padCenter" aria-hidden="true">🐾</span>
+      <button class="padBtn" type="button" data-dir="1" aria-label="Move right">→</button>
+      <span></span>
+      <button class="padBtn" type="button" data-dir="2" aria-label="Move down">↓</button>
+      <span></span>
+    </div>
+    <div class="tools">
+      <button class="toolBtn" id="hintBtn" type="button">Paw Hint<small id="hintCount"></small></button>
+      <button class="toolBtn" id="restartBtn" type="button">Restart<small>Back to the entrance</small></button>
+      <button class="toolBtn" id="newBtn" type="button">New Maze<small>Same level, new route</small></button>
+      <button class="toolBtn" id="rewardBtn" type="button">Watch Ad for Hints<small>Finish the ad, get +3 paw hints</small></button>
+    </div>
+  </div>
+
+  <details class="notes">
+    <summary>Tips</summary>
+    <ul>
+      <li>Press and hold an arrow button and the kitty keeps running that way, faster and faster. Let go to stop. Press the next direction a little early and the kitty turns as soon as the opening appears.</li>
+      <li>Swipe on the maze and the kitty dashes down the corridor, stopping at the next junction or wall.</li>
+      <li>Paths you have walked leave faint paw prints, so you can spot where you have already been.</li>
+      <li>Stuck? Tap “Paw Hint” and the next steps to the exit light up on the ground.</li>
+      <li>Fish treats hide in dead ends. Collect them all and finish in few steps to earn 3 stars.</li>
+      <li>Later levels are bigger, hide more fish, and have fewer shortcuts.</li>
+      <li>On a computer, the keyboard arrow keys work too.</li>
+      <li>Out of hints? Tap “Watch Ad for Hints” and finish the ad to get 3 more.</li>
+      <li>Your stars and current level are saved in this browser on this device, so you can close the page and pick up where you left off. Clearing browser data, or switching to another device or browser, starts fresh.</li>
+      <li>There are three ad spaces: a banner at the bottom, an interstitial after each level, and an optional rewarded ad for hints. They currently show placeholders; real ads need a Google AdSense account, approval, and an integration step before they can earn anything.</li>
+    </ul>
+  </details>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card">
+    <div class="stars" id="stars"></div>
+    <h2 id="cardTitle"></h2>
+    <p id="cardText"></p>
+    <button class="bigBtn" id="cardMain" type="button"></button>
+    <button class="ghostBtn" id="cardSub" type="button"></button>
+  </div>
+</div>
+
+<div class="adBanner" id="adBanner" aria-label="Banner ad space">
+  <span class="adTag">AD</span>
+  <div><b>Banner ad space</b><small>Placeholder preview — real ads appear here after AdSense integration</small></div>
+  <span class="adSize">320×50</span>
+</div>
+
+<div class="adOverlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="Advertisement">
+  <div class="adCard">
+    <div class="adTop">
+      <span class="adTag">AD</span>
+      <span class="adCount" id="adCount"></span>
+      <button class="adClose" id="adClose" type="button" aria-label="Close ad">✕</button>
+    </div>
+    <div class="adCreative">
+      <div id="adPaw" aria-hidden="true"></div>
+      <h2 id="adTitle"></h2>
+      <p id="adText"></p>
+    </div>
+    <div class="adProgress" aria-hidden="true"><div id="adBar"></div></div>
+    <button class="bigBtn adAction" id="adAction" type="button"></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* Directions: 0 up, 1 right, 2 down, 3 left */
+  var DIRS=[{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+
+  /* 30 levels: mazes grow from 7x7 to 21x21, fish treats go 3 -> 4 -> 5,
+     and shortcuts (extra openings) get rarer, so later levels wind more. */
+  var LEVEL_NAMES=[
+    "Little Garden","Sunny Hedge","Fence Path","Yarn Trail","Butterfly Corner",
+    "Rose Maze","Clover Lane","Pebble Garden","Moonlit Hedge","Firefly Path",
+    "Lavender Maze","Bamboo Corner","Catnip Garden","Willow Lane","Sunflower Maze",
+    "Berry Hedge","Fountain Garden","Stone Path Maze","Twilight Garden","Starlight Hedge",
+    "Royal Garden","Secret Orchard","Crystal Pond Maze","Golden Hedge","Midnight Garden",
+    "Rainbow Maze","Emerald Labyrinth","Moon Palace Garden","Grand Cat Maze","The Great Escape"
+  ];
+  var LEVEL_SIZES=[
+    7,7,9,9,9, 11,11,11,13,13, 13,13,15,15,15, 15,17,17,17,17, 19,19,19,19,21, 21,21,21,21,21
+  ];
+  var LEVEL_TIPS=[
+    "The kitty starts in the top-left. The exit gate is in the bottom-right. Take your time.",
+    "Fish treats hide in dead ends. Grab them for extra stars.",
+    "More turns now. Your paw prints show where you have already walked.",
+    "Feeling stuck? A Paw Hint lights up the way to the exit.",
+    "Hold an arrow button down and the kitty runs — it picks up speed as it goes."
+  ];
+  var LEVELS=LEVEL_NAMES.map(function(name,i){
+    return {
+      title:name,
+      size:LEVEL_SIZES[i],
+      seed:1103+i*104729,
+      fish:i<10?3:(i<20?4:5),
+      braid:Math.max(0.10-i*0.003,0.02),
+      tip:i===LEVEL_NAMES.length-1
+        ? "The final maze — the biggest one of all. You can do it!"
+        : LEVEL_TIPS[i%LEVEL_TIPS.length]
+    };
+  });
+
+  /* ---------- Ad settings (all three spaces on) ----------
+     These are placeholder previews and earn nothing yet. Once a Google
+     AdSense account is approved, the publisher ID and slot IDs go here
+     AND the AdSense code needs to be integrated — filling in the IDs
+     alone does not turn placeholders into real ads. */
+  var AD_CONFIG={
+    publisherId:"",        /* AdSense publisher ID, e.g. ca-pub-1234567890123456 */
+    bannerSlot:"",         /* Bottom banner slot ID */
+    interstitialSlot:"",   /* Level-complete interstitial slot ID */
+    rewardedSlot:"",       /* Rewarded ad slot ID */
+    banner:true,           /* Bottom banner: always visible */
+    interstitial:true,     /* Interstitial: shown when tapping Next Level */
+    rewarded:true,         /* Rewarded: optional, +3 hints when finished */
+    interstitialSeconds:3, /* Seconds before the interstitial can close */
+    rewardedSeconds:5,     /* Seconds before the reward can be claimed */
+    rewardHints:3          /* Hints granted for finishing a rewarded ad */
+  };
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var darkMq=window.matchMedia("(prefers-color-scheme: dark)");
+
+  function mulberry(seed){
+    return function(){
+      seed|=0; seed=seed+0x6D2B79F5|0;
+      var t=Math.imul(seed^seed>>>15,1|seed);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return ((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+
+  /* ---------- Maze generation (recursive backtracker + a few extra
+     openings so there are some loops; fewer loops on later levels) ---------- */
+  function genMaze(size,seed,braid){
+    var rand=mulberry(seed);
+    var cells=[];
+    for(var y=0;y<size;y++){ cells.push([]);
+      for(var x=0;x<size;x++) cells[y].push({x:x,y:y,w:[true,true,true,true],seen:false});
+    }
+    var stack=[cells[0][0]]; cells[0][0].seen=true;
+    while(stack.length){
+      var cur=stack[stack.length-1], opts=[];
+      for(var d=0;d<4;d++){
+        var nx=cur.x+DIRS[d].dx, ny=cur.y+DIRS[d].dy;
+        if(nx>=0&&ny>=0&&nx<size&&ny<size&&!cells[ny][nx].seen) opts.push(d);
+      }
+      if(!opts.length){ stack.pop(); continue; }
+      var dir=opts[Math.floor(rand()*opts.length)];
+      var nxt=cells[cur.y+DIRS[dir].dy][cur.x+DIRS[dir].dx];
+      cur.w[dir]=false; nxt.w[(dir+2)%4]=false; nxt.seen=true;
+      stack.push(nxt);
+    }
+    var extra=Math.floor(size*size*braid);
+    for(var i=0;i<extra;i++){
+      var cx=Math.floor(rand()*size), cy=Math.floor(rand()*size), dd=Math.floor(rand()*4);
+      var tx=cx+DIRS[dd].dx, ty=cy+DIRS[dd].dy;
+      if(tx>=0&&ty>=0&&tx<size&&ty<size){
+        cells[cy][cx].w[dd]=false; cells[ty][tx].w[(dd+2)%4]=false;
+      }
+    }
+    return cells;
+  }
+
+  function bfs(cells,size,sx,sy){
+    var dist=[], prev=[];
+    for(var y=0;y<size;y++){ dist.push(new Array(size).fill(-1)); prev.push(new Array(size).fill(null)); }
+    var q=[[sx,sy]]; dist[sy][sx]=0;
+    while(q.length){
+      var c=q.shift(), cell=cells[c[1]][c[0]];
+      for(var d=0;d<4;d++){
+        if(cell.w[d]) continue;
+        var nx=c[0]+DIRS[d].dx, ny=c[1]+DIRS[d].dy;
+        if(dist[ny][nx]<0){ dist[ny][nx]=dist[c[1]][c[0]]+1; prev[ny][nx]=c; q.push([nx,ny]); }
+      }
+    }
+    return {dist:dist,prev:prev};
+  }
+  function pathTo(bfsRes,tx,ty){
+    var path=[], cur=[tx,ty];
+    while(cur){ path.push(cur); cur=bfsRes.prev[cur[1]][cur[0]]; }
+    return path.reverse();
+  }
+
+  /* ---------- State ---------- */
+  var canvas=document.getElementById("maze"), ctx=canvas.getContext("2d");
+  var msgEl=document.getElementById("msg"), overlay=document.getElementById("overlay");
+  var state=null, soundOn=true, audioCtx=null;
+  var anim=null;          /* {fromX,fromY,toX,toY,t0,dur} one cell of a run */
+  var bump=null;          /* {dir,t0} wall bump wobble */
+  var holdDir=-1;         /* direction button/key currently held down */
+  var pendingDir=-1;      /* next direction pressed mid-step, taken at the cell boundary */
+  var dashDir=-1;         /* swipe dash: run until the next junction or wall */
+  var lastDir=-1;         /* direction of the current/last step */
+  var runStreak=0;        /* consecutive chained steps, for picking up speed */
+  var rafId=null;
+  /* Progress is kept in this browser (localStorage) for the public web
+     version: stars per level, the last level played, and the sound setting.
+     Same device + same browser remembers; clearing browser data or switching
+     devices starts fresh. If storage is unavailable the game still plays,
+     progress just is not kept. */
+  var SAVE_KEY="cat-maze-escape-progress-v1";
+  function loadProgress(){
+    try{
+      var raw=window.localStorage.getItem(SAVE_KEY);
+      if(!raw) return null;
+      var data=JSON.parse(raw);
+      return (data&&typeof data==="object")?data:null;
+    }catch(e){ return null; }
+  }
+  var savedProgress=loadProgress();
+  var bestStars=LEVELS.map(function(_,i){
+    var v=(savedProgress&&Array.isArray(savedProgress.bestStars))?Math.floor(Number(savedProgress.bestStars[i])):0;
+    return isFinite(v)?Math.max(0,Math.min(3,v)):0;
+  });
+  if(savedProgress&&typeof savedProgress.soundOn==="boolean") soundOn=savedProgress.soundOn;
+  var savedLevel=0;
+  if(savedProgress){
+    var lv=Math.floor(Number(savedProgress.lastLevel));
+    if(isFinite(lv)) savedLevel=Math.max(0,Math.min(LEVELS.length-1,lv));
+  }
+  function saveProgress(){
+    try{
+      window.localStorage.setItem(SAVE_KEY,JSON.stringify({
+        bestStars:bestStars,
+        lastLevel:state?state.idx:savedLevel,
+        soundOn:soundOn
+      }));
+    }catch(e){ /* storage blocked/full: keep playing without saving */ }
+  }
+
+  function setMsg(t){ msgEl.textContent=t; }
+
+  function updateProgress(){
+    var cleared=bestStars.filter(function(s){ return s>0; }).length;
+    var stars=bestStars.reduce(function(a,s){ return a+s; },0);
+    document.getElementById("progressText").textContent=
+      cleared+" / "+LEVELS.length+" cleared · ★ "+stars;
+    document.querySelectorAll(".lvlBtn").forEach(function(btn,i){
+      var small=btn.querySelector("small");
+      if(small) small.textContent=bestStars[i]>0?("★".repeat(bestStars[i])):"";
+    });
+  }
+
+  function startLevel(idx,seedOverride){
+    var level=LEVELS[idx];
+    var seed=(seedOverride!=null)?seedOverride:level.seed;
+    var cells=genMaze(level.size,seed,level.braid);
+    var b=bfs(cells,level.size,0,0);
+    var sol=pathTo(b,level.size-1,level.size-1);
+    var onSol={}; sol.forEach(function(p){ onSol[p[0]+","+p[1]]=true; });
+    /* Fish treats: prefer far-away dead ends off the shortest route */
+    var cands=[];
+    for(var y=0;y<level.size;y++) for(var x=0;x<level.size;x++){
+      if((x===0&&y===0)||(x===level.size-1&&y===level.size-1)) continue;
+      var walls=cells[y][x].w.filter(Boolean).length;
+      cands.push({x:x,y:y,dead:walls===3,dist:b.dist[y][x],onSol:!!onSol[x+","+y]});
+    }
+    cands.sort(function(a,c){
+      var sa=(a.dead?100:0)+(a.onSol?0:40)+a.dist, sc=(c.dead?100:0)+(c.onSol?0:40)+c.dist;
+      return sc-sa;
+    });
+    var fish=[], want=level.fish;
+    for(var i=0;i<cands.length&&fish.length<want;i++){
+      var cand=cands[i];
+      var farEnough=fish.every(function(f){ return Math.abs(f.x-cand.x)+Math.abs(f.y-cand.y)>=4; });
+      if(farEnough) fish.push({x:cand.x,y:cand.y,got:false});
+    }
+    for(var j=0;j<cands.length&&fish.length<want;j++){
+      var c2=cands[j];
+      if(!fish.some(function(f){return f.x===c2.x&&f.y===c2.y;})) fish.push({x:c2.x,y:c2.y,got:false});
+    }
+    state={
+      idx:idx, level:level, seed:seed, cells:cells, size:level.size,
+      cat:{x:0,y:0}, facing:1, steps:0, fish:fish, fishGot:0,
+      hint:3, hintPath:[], hintUntil:0,
+      visited:{"0,0":true}, par:Math.round(sol.length*1.7)+fish.length*4, done:false
+    };
+    anim=null; bump=null; holdDir=-1; pendingDir=-1; dashDir=-1; lastDir=-1; runStreak=0;
+    overlay.classList.remove("show");
+    document.querySelectorAll(".lvlBtn").forEach(function(btn,i){ btn.classList.toggle("on",i===idx); });
+    document.getElementById("lvlName").textContent="Level "+(idx+1)+" of "+LEVELS.length;
+    document.getElementById("lvlTitle").textContent=level.title;
+    updateHud();
+    setMsg(level.tip);
+    saveProgress();
+    draw();
+  }
+
+  function updateHud(){
+    document.getElementById("fishVal").innerHTML=state.fishGot+" <small>/ "+state.fish.length+"</small>";
+    document.getElementById("stepsVal").textContent=state.steps;
+    document.getElementById("hintCount").textContent=state.hint>0
+      ? state.hint+(state.hint===1?" hint left":" hints left")
+      : "None left — tap to watch an ad";
+    document.getElementById("hintBtn").disabled=state.done;
+    document.getElementById("rewardBtn").disabled=state.done;
+  }
+
+  /* ---------- Sound ---------- */
+  function beep(freqA,freqB,dur,type,delay,vol){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t0=audioCtx.currentTime+(delay||0);
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||"sine";
+      o.frequency.setValueAtTime(freqA,t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(freqB,1),t0+dur);
+      g.gain.setValueAtTime(vol||0.14,t0);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0+dur+0.02);
+    }catch(e){}
+  }
+  function sndStep(){ var hi=(state&&state.steps%2===0); beep(hi?620:540,hi?720:640,0.05,"triangle",0,0.035); }
+  function sndBump(){ beep(180,120,0.14,"square",0,0.08); }
+  function sndFish(){ beep(1047,1568,0.16,"triangle"); beep(1568,2093,0.18,"triangle",0.09); }
+  function sndWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f,f,0.3,"triangle",i*0.13); }); }
+
+  /* ---------- Movement ----------
+     The kitty runs, it does not hop cell by cell: steps chain together
+     with no pause between them at a steady speed (no ease-in/out per
+     cell), and a held run picks up speed — about 108ms for the first
+     cell, down to 62ms once it is running. Pressing the next direction
+     mid-step is remembered and taken at the next cell boundary; if that
+     turn is still walled off, the kitty keeps running straight and
+     turns as soon as the opening appears. */
+  function canMove(dir){
+    return !state.cells[state.cat.y][state.cat.x].w[dir];
+  }
+  function doBump(dir){
+    state.facing=dir;
+    bump={dir:dir,t0:performance.now()};
+    runStreak=0;
+    sndBump();
+    requestDraw();
+  }
+  function startStep(dir){
+    if(!canMove(dir)){ doBump(dir); return false; }
+    state.facing=dir; lastDir=dir;
+    var nx=state.cat.x+DIRS[dir].dx, ny=state.cat.y+DIRS[dir].dy;
+    anim={fromX:state.cat.x,fromY:state.cat.y,toX:nx,toY:ny,t0:performance.now(),
+          dur:reduced?55:Math.max(62,108-runStreak*11)};
+    runStreak++;
+    state.cat={x:nx,y:ny};
+    state.steps++;
+    state.visited[nx+","+ny]=true;
+    if(state.hintPath.length) state.hintPath.shift();
+    sndStep();
+    updateHud();
+    requestDraw();
+    return true;
+  }
+  /* Called the moment a step lands: chain straight into the next one
+     in the same frame, so the run never pauses between cells. */
+  function chainNext(){
+    if(!state||state.done){
+      holdDir=-1; pendingDir=-1; dashDir=-1; runStreak=0;
+      return;
+    }
+    var desired=pendingDir>=0?pendingDir:(holdDir>=0?holdDir:dashDir);
+    if(desired<0){ runStreak=0; return; }
+    if(pendingDir<0&&holdDir<0&&dashDir>=0){
+      /* Swipe dash: stop at the next junction or wall */
+      var sideOpen=canMove((dashDir+1)%4)||canMove((dashDir+3)%4);
+      if(sideOpen||!canMove(dashDir)){ dashDir=-1; runStreak=0; return; }
+      startStep(dashDir);
+      return;
+    }
+    if(canMove(desired)){
+      if(desired!==lastDir) runStreak=Math.min(runStreak,2); /* ease into the turn */
+      pendingDir=-1;
+      startStep(desired);
+      return;
+    }
+    if((holdDir>=0||dashDir>=0)&&lastDir>=0&&lastDir!==desired&&canMove(lastDir)){
+      pendingDir=desired; /* turn pressed early: keep running, retry next cell */
+      startStep(lastDir);
+      return;
+    }
+    pendingDir=-1; dashDir=-1; stopHold();
+    doBump(desired);
+  }
+  function afterArrive(){
+    var f=state.fish.filter(function(x){ return !x.got&&x.x===state.cat.x&&x.y===state.cat.y; })[0];
+    if(f){
+      f.got=true; state.fishGot++;
+      sndFish(); updateHud();
+      var left=state.fish.length-state.fishGot;
+      setMsg(left<=0
+        ? "All fish treats collected! Now head for the exit gate in the bottom-right."
+        : "You got a fish treat! "+left+(left===1?" more to find.":" more to find."));
+    }
+    if(state.cat.x===state.size-1&&state.cat.y===state.size-1) win();
+  }
+
+  function startHold(dir){
+    if(!state||state.done||holdDir===dir) return;
+    holdDir=dir; dashDir=-1;
+    if(anim){ pendingDir=dir; return; } /* turn at the next cell boundary */
+    pendingDir=-1;
+    if(!startStep(dir)) stopHold();
+  }
+  function stopHold(){
+    holdDir=-1; /* a buffered pendingDir still runs its one step */
+  }
+  function startDash(dir){
+    if(!state||state.done) return;
+    holdDir=-1;
+    dashDir=dir;
+    if(anim){ pendingDir=dir; return; }
+    pendingDir=-1;
+    if(!startStep(dir)) dashDir=-1;
+  }
+
+  /* ---------- Drawing ---------- */
+  function palette(){
+    return darkMq.matches
+      ? {pathA:"#2c3358",pathB:"#272e50",hedge:"#2e7d5b",hedgeTop:"#3fae7c",trail:"rgba(255,217,150,.5)",
+         hint:"#ffd166",door:"#8d5a2b",doorDark:"#6b421e",sign:"#f2f4ff",bed:"#7c4d8f"}
+      : {pathA:"#fdf3d8",pathB:"#fbeec4",hedge:"#3d9970",hedgeTop:"#57c48d",trail:"rgba(180,120,60,.45)",
+         hint:"#e8590c",door:"#b07a45",doorDark:"#8a5a2e",sign:"#ffffff",bed:"#f2a7c3"};
+  }
+  function resizeCanvas(){
+    var w=canvas.clientWidth, dpr=window.devicePixelRatio||1;
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(w*dpr);
+  }
+  function requestDraw(){
+    if(rafId) return;
+    rafId=requestAnimationFrame(function(){ rafId=null; draw(); });
+  }
+  function draw(){
+    if(!state) return;
+    var W=canvas.width, size=state.size, cell=W/size, P=palette();
+    var now=performance.now();
+    ctx.clearRect(0,0,W,W);
+    /* Ground */
+    for(var y=0;y<size;y++) for(var x=0;x<size;x++){
+      ctx.fillStyle=((x+y)%2===0)?P.pathA:P.pathB;
+      ctx.fillRect(x*cell,y*cell,cell+1,cell+1);
+    }
+    /* Cat bed at the entrance */
+    ctx.fillStyle=P.bed;
+    ctx.beginPath();
+    ctx.ellipse(cell*0.5,cell*0.62,cell*0.34,cell*0.2,0,0,Math.PI*2);
+    ctx.fill();
+    /* Paw prints on walked paths */
+    ctx.fillStyle=P.trail;
+    Object.keys(state.visited).forEach(function(k){
+      var p=k.split(","), vx=+p[0], vy=+p[1];
+      if(vx===state.cat.x&&vy===state.cat.y) return;
+      ctx.beginPath();
+      ctx.ellipse((vx+0.5)*cell,(vy+0.58)*cell,cell*0.09,cell*0.07,0,0,Math.PI*2);
+      ctx.fill();
+      [-0.13,0,0.13].forEach(function(off){
+        ctx.beginPath();
+        ctx.arc((vx+0.5+off)*cell,(vy+0.42)*cell,cell*0.045,0,Math.PI*2);
+        ctx.fill();
+      });
+    });
+    /* Hint paw prints */
+    if(state.hintPath.length&&now<state.hintUntil){
+      state.hintPath.slice(0,9).forEach(function(p,i){
+        var a=1-i*0.09;
+        ctx.fillStyle=P.hint; ctx.globalAlpha=Math.max(a,0.25);
+        ctx.beginPath();
+        ctx.ellipse((p[0]+0.5)*cell,(p[1]+0.58)*cell,cell*0.13,cell*0.1,0,0,Math.PI*2);
+        ctx.fill();
+        [-0.17,0,0.17].forEach(function(off){
+          ctx.beginPath();
+          ctx.arc((p[0]+0.5+off)*cell,(p[1]+0.38)*cell,cell*0.06,0,Math.PI*2);
+          ctx.fill();
+        });
+        ctx.globalAlpha=1;
+      });
+      requestDraw();
+    }
+    /* Fish treats */
+    state.fish.forEach(function(f){
+      if(!f.got) drawFish((f.x+0.5)*cell,(f.y+0.5)*cell,cell*0.62,now);
+    });
+    /* Exit gate */
+    drawDoor((size-0.5)*cell,(size-0.5)*cell,cell);
+    /* Hedge walls */
+    ctx.lineCap="round";
+    var lw=Math.max(cell*0.24,3);
+    function wall(x1,y1,x2,y2){
+      ctx.strokeStyle=P.hedge; ctx.lineWidth=lw;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      ctx.strokeStyle=P.hedgeTop; ctx.lineWidth=lw*0.45;
+      ctx.beginPath(); ctx.moveTo(x1,y1-lw*0.14); ctx.lineTo(x2,y2-lw*0.14); ctx.stroke();
+    }
+    for(var wy=0;wy<size;wy++) for(var wx=0;wx<size;wx++){
+      var c=state.cells[wy][wx];
+      if(c.w[0]) wall(wx*cell,wy*cell,(wx+1)*cell,wy*cell);
+      if(c.w[3]) wall(wx*cell,wy*cell,wx*cell,(wy+1)*cell);
+      if(wx===size-1&&c.w[1]) wall((wx+1)*cell,wy*cell,(wx+1)*cell,(wy+1)*cell);
+      if(wy===size-1&&c.w[2]) wall(wx*cell,(wy+1)*cell,(wx+1)*cell,(wy+1)*cell);
+    }
+    /* Kitty */
+    var cx,cy;
+    if(anim){
+      var t=Math.min((now-anim.t0)/anim.dur,1);
+      /* Steady speed across cells — easing each cell made it hop and pause */
+      cx=(anim.fromX+(anim.toX-anim.fromX)*t+0.5)*cell;
+      cy=(anim.fromY+(anim.toY-anim.fromY)*t+0.5)*cell;
+      if(t>=1){ anim=null; afterArrive(); chainNext(); }
+      else requestDraw();
+    }else{
+      cx=(state.cat.x+0.5)*cell; cy=(state.cat.y+0.5)*cell;
+      if(bump){
+        var bt=(now-bump.t0)/160;
+        if(bt<1){
+          var off=Math.sin(bt*Math.PI)*cell*0.11;
+          cx+=DIRS[bump.dir].dx*off; cy+=DIRS[bump.dir].dy*off;
+          requestDraw();
+        }else bump=null;
+      }
+    }
+    drawCat(cx,cy,cell*0.86,state.facing,now);
+  }
+  function drawFish(cx,cy,s,now){
+    var bob=reduced?0:Math.sin(now/350+cx)*s*0.05;
+    ctx.save(); ctx.translate(cx,cy+bob);
+    ctx.fillStyle="#38bdf8"; ctx.strokeStyle="#0369a1"; ctx.lineWidth=Math.max(s*0.06,1.2);
+    ctx.beginPath(); ctx.ellipse(0,0,s*0.34,s*0.2,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(s*0.3,0); ctx.lineTo(s*0.52,-s*0.22); ctx.lineTo(s*0.52,s*0.22); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#0c2d48";
+    ctx.beginPath(); ctx.arc(-s*0.18,-s*0.04,s*0.05,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle="#0369a1";
+    ctx.beginPath(); ctx.arc(-s*0.02,0,s*0.14,-1.1,1.1); ctx.stroke();
+    ctx.restore();
+    if(!reduced) requestDraw();
+  }
+  function drawDoor(cx,cy,cell){
+    var w=cell*0.62,h=cell*0.8,P=palette();
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.fillStyle=P.door; ctx.strokeStyle=P.doorDark; ctx.lineWidth=Math.max(cell*0.05,1.5);
+    ctx.beginPath();
+    ctx.moveTo(-w/2,h/2); ctx.lineTo(-w/2,-h*0.12);
+    ctx.arc(0,-h*0.12,w/2,Math.PI,0);
+    ctx.lineTo(w/2,h/2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle=P.doorDark; ctx.lineWidth=Math.max(cell*0.035,1);
+    ctx.beginPath(); ctx.moveTo(0,-h*0.42); ctx.lineTo(0,h/2); ctx.stroke();
+    ctx.fillStyle="#f5b301";
+    ctx.beginPath(); ctx.arc(w*0.2,h*0.08,Math.max(cell*0.055,1.6),0,Math.PI*2); ctx.fill();
+    /* EXIT sign */
+    ctx.fillStyle=P.sign; ctx.strokeStyle=P.doorDark;
+    var sw=cell*0.92,sh=cell*0.36;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(-sw/2,-h/2-sh*0.72,sw,sh,sh*0.35);
+    else ctx.rect(-sw/2,-h/2-sh*0.72,sw,sh);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#c2255c";
+    ctx.font="900 "+Math.round(sh*0.66)+"px system-ui,sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("EXIT",0,-h/2-sh*0.72+sh*0.54);
+    ctx.restore();
+  }
+  function drawCat(cx,cy,s,facing,now){
+    var flip=(facing===3)?-1:1;
+    var bob=(anim&&!reduced)?Math.abs(Math.sin(now/70))*s*0.025:0;
+    ctx.save(); ctx.translate(cx,cy-bob); ctx.scale(flip,1);
+    /* Shadow */
+    ctx.fillStyle="rgba(0,0,0,.18)";
+    ctx.beginPath(); ctx.ellipse(0,s*0.4+bob,s*0.34,s*0.1,0,0,Math.PI*2); ctx.fill();
+    /* Tail */
+    var wag=reduced?0:Math.sin(now/300)*s*0.08;
+    ctx.strokeStyle="#e8590c"; ctx.lineWidth=s*0.13; ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(-s*0.3,s*0.3);
+    ctx.quadraticCurveTo(-s*0.58,s*0.18,-s*0.5,-s*0.18+wag);
+    ctx.stroke();
+    /* Body */
+    ctx.fillStyle="#f59e0b"; ctx.strokeStyle="#b45309"; ctx.lineWidth=Math.max(s*0.045,1.2);
+    ctx.beginPath(); ctx.ellipse(0,s*0.22,s*0.34,s*0.27,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#fff7ed";
+    ctx.beginPath(); ctx.ellipse(s*0.06,s*0.3,s*0.18,s*0.16,0,0,Math.PI*2); ctx.fill();
+    /* Ears */
+    ctx.fillStyle="#f59e0b"; ctx.strokeStyle="#b45309";
+    [[-1],[1]].forEach(function(side){
+      var sx=side[0];
+      ctx.beginPath();
+      ctx.moveTo(sx*s*0.3,-s*0.28); ctx.lineTo(sx*s*0.36,-s*0.58); ctx.lineTo(sx*s*0.06,-s*0.42);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#fda4af";
+      ctx.beginPath();
+      ctx.moveTo(sx*s*0.27,-s*0.34); ctx.lineTo(sx*s*0.31,-s*0.5); ctx.lineTo(sx*s*0.13,-s*0.4);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#f59e0b";
+    });
+    /* Head */
+    ctx.beginPath(); ctx.arc(0,-s*0.16,s*0.36,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#fff7ed";
+    ctx.beginPath(); ctx.ellipse(s*0.05,-s*0.02,s*0.2,s*0.15,0,0,Math.PI*2); ctx.fill();
+    /* Stripes */
+    ctx.strokeStyle="#b45309"; ctx.lineWidth=Math.max(s*0.05,1.2); ctx.lineCap="round";
+    [-0.14,0,0.14].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(off*s,-s*0.48); ctx.lineTo(off*s,-s*0.38); ctx.stroke();
+    });
+    /* Eyes, nose, mouth */
+    ctx.fillStyle="#263238";
+    ctx.beginPath(); ctx.arc(-s*0.13,-s*0.18,s*0.045,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(s*0.17,-s*0.18,s*0.045,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#f472b6";
+    ctx.beginPath();
+    ctx.moveTo(s*0.0,-s*0.07); ctx.lineTo(s*0.09,-s*0.07); ctx.lineTo(s*0.045,-s*0.01);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="#263238"; ctx.lineWidth=Math.max(s*0.035,1);
+    ctx.beginPath();
+    ctx.moveTo(s*0.045,-s*0.01);
+    ctx.quadraticCurveTo(s*0.0,s*0.05,-s*0.07,s*0.03);
+    ctx.moveTo(s*0.045,-s*0.01);
+    ctx.quadraticCurveTo(s*0.09,s*0.05,s*0.15,s*0.03);
+    ctx.stroke();
+    /* Whiskers */
+    ctx.strokeStyle="rgba(38,50,56,.55)"; ctx.lineWidth=Math.max(s*0.025,0.8);
+    [[-1,-0.08],[-1,0.02],[1,-0.08],[1,0.02]].forEach(function(wd){
+      ctx.beginPath();
+      ctx.moveTo(wd[0]*s*0.24,wd[1]*s);
+      ctx.lineTo(wd[0]*s*0.48,wd[1]*s+(wd[1]<0?-s*0.03:s*0.03));
+      ctx.stroke();
+    });
+    /* Feet */
+    ctx.fillStyle="#fff7ed"; ctx.strokeStyle="#b45309"; ctx.lineWidth=Math.max(s*0.04,1);
+    [-0.18,0.2].forEach(function(off){
+      ctx.beginPath(); ctx.ellipse(off*s,s*0.46,s*0.11,s*0.07,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    if(!reduced) requestDraw(); /* tail wag */
+  }
+
+  /* ---------- Level complete ---------- */
+  function pawSVG(color,size){
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true"><g fill="'+color+'">'
+      +'<ellipse cx="50" cy="66" rx="24" ry="19"/>'
+      +'<ellipse cx="20" cy="42" rx="10" ry="14" transform="rotate(-18 20 42)"/>'
+      +'<ellipse cx="40" cy="30" rx="10" ry="15" transform="rotate(-6 40 30)"/>'
+      +'<ellipse cx="61" cy="30" rx="10" ry="15" transform="rotate(6 61 30)"/>'
+      +'<ellipse cx="81" cy="42" rx="10" ry="14" transform="rotate(18 81 42)"/></g></svg>';
+  }
+  function win(){
+    state.done=true; stopHold(); pendingDir=-1; dashDir=-1; runStreak=0; updateHud(); sndWin();
+    var stars=1;
+    if(state.fishGot>=state.fish.length) stars++;
+    if(state.steps<=state.par) stars++;
+    if(stars>bestStars[state.idx]) bestStars[state.idx]=stars;
+    updateProgress();
+    saveProgress();
+    var starHtml="";
+    for(var i=0;i<3;i++) starHtml+='<span class="'+(i<stars?"":"off")+'">★</span>';
+    var last=state.idx>=LEVELS.length-1;
+    document.getElementById("stars").innerHTML=starHtml;
+    document.getElementById("cardTitle").textContent=last?"You beat all 30 levels!":"You escaped!";
+    document.getElementById("cardText").textContent=
+      "Level "+(state.idx+1)+" — "+state.level.title+" cleared in "+state.steps+" steps, with "
+      +state.fishGot+" / "+state.fish.length+" fish treats."
+      +(state.fishGot<state.fish.length?" The rest are hiding in dead ends — try for them all next time.":"")
+      +(last?" Amazing work, kitty hero!":"");
+    var main=document.getElementById("cardMain"), sub=document.getElementById("cardSub");
+    main.textContent=last?"Back to Level 1":"Next Level";
+    sub.textContent="Play This Level Again";
+    main.onclick=function(){
+      overlay.classList.remove("show");
+      showInterstitial(function(){ startLevel(last?0:state.idx+1); });
+    };
+    sub.onclick=function(){
+      overlay.classList.remove("show");
+      showInterstitial(function(){ startLevel(state.idx,state.seed); });
+    };
+    overlay.classList.add("show");
+    var card=document.getElementById("card");
+    card.querySelectorAll(".pawFall").forEach(function(n){ n.remove(); });
+    if(!reduced){
+      var cols=["#f59e0b","#ec4899","#3b82f6","#22c55e","#8b5cf6"];
+      for(var j=0;j<14;j++){
+        var s=document.createElement("span");
+        s.className="pawFall";
+        s.style.left=(4+Math.random()*88)+"%";
+        s.style.animationDelay=(Math.random()*0.7)+"s";
+        s.innerHTML=pawSVG(cols[j%cols.length],26+Math.random()*16);
+        card.appendChild(s);
+      }
+    }
+    main.focus();
+  }
+
+  /* ---------- Ads (placeholders until AdSense is integrated) ---------- */
+  var adTimer=null;
+  function closeAd(){
+    if(adTimer){ clearInterval(adTimer); adTimer=null; }
+    document.getElementById("adOverlay").classList.remove("show");
+  }
+  function showAd(kind,onReward,onClose){
+    stopHold(); pendingDir=-1; dashDir=-1;
+    var isReward=(kind==="rewarded");
+    var secs=isReward?AD_CONFIG.rewardedSeconds:AD_CONFIG.interstitialSeconds;
+    var overlayEl=document.getElementById("adOverlay");
+    var countEl=document.getElementById("adCount");
+    var barEl=document.getElementById("adBar");
+    var closeBtn=document.getElementById("adClose");
+    var actionBtn=document.getElementById("adAction");
+    document.getElementById("adPaw").innerHTML=pawSVG("#f59e0b",72);
+    document.getElementById("adTitle").textContent=isReward?"Rewarded Ad Preview":"Interstitial Ad Preview";
+    document.getElementById("adText").textContent=isReward
+      ? "Once real ads are integrated, an ad plays here. Finish it to earn "+AD_CONFIG.rewardHints+" paw hints — closing early means no reward."
+      : "Once real ads are integrated, a full-screen ad shows here after each level. You can close it when the countdown ends.";
+    actionBtn.textContent=isReward?"Claim "+AD_CONFIG.rewardHints+" Hints":"Keep Playing";
+    actionBtn.disabled=true;
+    closeBtn.disabled=!isReward; /* interstitial waits for countdown; rewarded can close early, no reward */
+    overlayEl.classList.add("show");
+    var t0=Date.now();
+    function tick(){
+      var left=Math.max(secs-(Date.now()-t0)/1000,0);
+      countEl.textContent=left>0
+        ? Math.ceil(left)+(Math.ceil(left)===1?" second":" seconds")+" until you can "+(isReward?"claim":"close")
+        : (isReward?"Ready to claim!":"You can close this now");
+      barEl.style.width=Math.min((Date.now()-t0)/(secs*1000)*100,100)+"%";
+      if(left<=0){
+        if(adTimer){ clearInterval(adTimer); adTimer=null; }
+        closeBtn.disabled=false;
+        actionBtn.disabled=false;
+        actionBtn.focus();
+      }
+    }
+    tick();
+    adTimer=setInterval(tick,120);
+    closeBtn.onclick=function(){ closeAd(); if(onClose) onClose(); };
+    actionBtn.onclick=function(){
+      if(actionBtn.disabled) return;
+      closeAd();
+      if(isReward&&onReward) onReward();
+      else if(onClose) onClose();
+    };
+  }
+  function showInterstitial(next){
+    if(!AD_CONFIG.interstitial){ next(); return; }
+    showAd("interstitial",null,next);
+  }
+  function showRewarded(){
+    if(!AD_CONFIG.rewarded||!state||state.done) return;
+    showAd("rewarded",function(){
+      state.hint+=AD_CONFIG.rewardHints;
+      updateHud();
+      beep(1047,1568,0.18,"triangle");
+      setMsg("Ad finished — "+AD_CONFIG.rewardHints+" paw hints added. You now have "+state.hint+".");
+    },function(){
+      setMsg("The ad was not finished, so no hints were added. Tap “Watch Ad for Hints” to try again.");
+    });
+  }
+
+  /* ---------- Controls ---------- */
+  document.querySelectorAll(".padBtn").forEach(function(btn){
+    var dir=+btn.dataset.dir;
+    btn.addEventListener("pointerdown",function(e){ e.preventDefault(); startHold(dir); });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      btn.addEventListener(ev,function(){ if(holdDir===dir) stopHold(); });
+    });
+    btn.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  });
+
+  var touchStart=null;
+  canvas.addEventListener("pointerdown",function(e){
+    touchStart={x:e.clientX,y:e.clientY};
+  });
+  canvas.addEventListener("pointerup",function(e){
+    if(!touchStart) return;
+    var dx=e.clientX-touchStart.x, dy=e.clientY-touchStart.y;
+    touchStart=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24) return;
+    var dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+    startDash(dir);
+  });
+  canvas.addEventListener("pointercancel",function(){ touchStart=null; });
+
+  document.addEventListener("keydown",function(e){
+    var map={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,
+             w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
+    if(e.key in map){ e.preventDefault(); if(!e.repeat) startHold(map[e.key]); }
+  });
+  document.addEventListener("keyup",function(e){
+    var map={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,
+             w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
+    if(e.key in map&&holdDir===map[e.key]) stopHold();
+  });
+
+  document.getElementById("hintBtn").addEventListener("click",function(){
+    if(!state||state.done) return;
+    if(state.hint<=0){ showRewarded(); return; }
+    var b=bfs(state.cells,state.size,state.cat.x,state.cat.y);
+    var path=pathTo(b,state.size-1,state.size-1);
+    path.shift();
+    state.hintPath=path;
+    state.hintUntil=performance.now()+6000;
+    state.hint--; updateHud();
+    beep(1047,1568,0.18,"triangle");
+    setMsg("Follow the orange paw prints — that is the way to the exit.");
+    requestDraw();
+  });
+  document.getElementById("rewardBtn").addEventListener("click",function(){ showRewarded(); });
+  document.getElementById("restartBtn").addEventListener("click",function(){
+    startLevel(state.idx,state.seed);
+  });
+  document.getElementById("newBtn").addEventListener("click",function(){
+    startLevel(state.idx,Math.floor(Math.random()*1000000)+1);
+    setMsg("New maze ready. The exit gate is still in the bottom-right corner.");
+  });
+  document.getElementById("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent="Sound: "+(soundOn?"On":"Off");
+    saveProgress();
+    if(soundOn) beep(880,1320,0.15,"triangle");
+  });
+
+  var levelsNav=document.getElementById("levels");
+  var levelPicker=document.getElementById("levelPicker");
+  LEVELS.forEach(function(lv,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="lvlBtn";
+    b.setAttribute("aria-label","Level "+(i+1)+": "+lv.title);
+    b.innerHTML=(i+1)+"<small></small>";
+    b.addEventListener("click",function(){
+      startLevel(i);
+      levelPicker.removeAttribute("open");
+    });
+    levelsNav.appendChild(b);
+  });
+
+  var resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){ resizeCanvas(); draw(); },120);
+  });
+  if(darkMq.addEventListener) darkMq.addEventListener("change",function(){ draw(); });
+
+  resizeCanvas();
+  document.getElementById("soundBtn").textContent="Sound: "+(soundOn?"On":"Off");
+  updateProgress();
+  startLevel(savedLevel);
+})();
+</script>
+</body>
+</html>
