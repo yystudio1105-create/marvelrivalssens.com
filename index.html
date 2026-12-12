@@ -45,6 +45,19 @@
   ul { padding-left:20px; }
   li { margin:5px 0; }
   footer { margin-top:36px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  .gamecard{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#14532d,#166534 45%,#15803d);border:1px solid rgba(34,197,94,.35);position:relative;overflow:hidden}
+  .gamecard .cat{font-size:40px;line-height:1;flex:none;animation:catwalk 1.6s ease-in-out infinite}
+  .gamecard .gtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .gamecard .gt{font-size:19px;font-weight:800}
+  .gamecard .gt .paw{display:inline-block;animation:pawfade 1.6s ease-in-out infinite}
+  .gamecard .gs{font-size:13.5px;opacity:.92}
+  .gamecard .play{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;background:#facc15;color:#14532d;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;animation:pulse 1.6s ease-in-out infinite}
+  .gamecard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+  @keyframes catwalk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+  @keyframes pawfade{0%,100%{opacity:.3}50%{opacity:1}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  @keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+  @media (prefers-reduced-motion:reduce){.gamecard .cat,.gamecard .gt .paw,.gamecard .play,.gamecard::after{animation:none}}
   @media (max-width:560px){ .row{grid-template-columns:1fr;} h1{font-size:22px;} .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));} }
 </style>
 </head>
@@ -52,7 +65,15 @@
 <div class="wrap">
   <h1><span>Marvel Rivals</span> Team-Up Explorer</h1>
   <p class="sub">Every hero has two Team-Up abilities. Pick one before the match — you can swap between your two in the spawn room, but only one can be active at a time. The base effect always works; the enhanced effect needs the partner hero on your team. 56 heroes · 112 Team-Up abilities.</p>
-  <p style="margin:14px 0 0"><a href="sensitivity-converter.html" style="color:#3fb950;font-weight:600">Sensitivity Converter</a> <span class="sub">— convert your sensitivity from Valorant, CS2, Overwatch 2 and more.</span><br><a href="cat-maze-escape.html" style="color:#3fb950;font-weight:600">Play Cat Maze Escape</a> <span class="sub">— our free 30-level cat maze game, no sign-up.</span></p>
+    <a class="gamecard" href="cat-maze-escape.html">
+    <span class="cat">🐱</span>
+    <span class="gtext">
+      <span class="gt">Play Cat Maze Escape <span class="paw">🐾</span></span>
+      <span class="gs">Help the cat escape the garden maze — 30 free levels, no sign-up</span>
+    </span>
+    <span class="play">▶</span>
+  </a>
+  <p style="margin:12px 0 0"><a href="sensitivity-converter.html" style="color:#3fb950;font-weight:600">Sensitivity Converter</a> <span class="sub">— convert your sensitivity from Valorant, CS2, Overwatch 2 and more.</span></p>
 
   <h2>Find a hero</h2>
   <div class="card">
