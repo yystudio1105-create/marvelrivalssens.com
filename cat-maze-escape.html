@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Cat Maze Escape — a free browser puzzle game. Guide the kitty through 30 garden mazes, collect the fish treats, and find the exit gate." />
+<meta name="description" content="Cat Maze Escape — a free browser puzzle game. Guide the kitty through 30 garden mazes plus a new daily maze every day, collect the fish treats, and find the exit gate." />
 <link rel="icon" href="data:," />
 <title>Cat Maze Escape — 30 Levels</title>
 <style>
@@ -45,6 +45,32 @@
     font-size:16px;line-height:1.5;box-shadow:var(--shadow);
   }
   .howto b{color:var(--accent);}
+  .dailyCard{
+    background:linear-gradient(135deg,var(--accent2),#12b886);color:#fff;border-radius:18px;
+    padding:12px 14px;margin:8px 0;box-shadow:var(--shadow);
+  }
+  .dailyCard .dailyTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .dailyCard h2{font-size:21px;margin:0;line-height:1.2;}
+  .dailyCard .dailyDate{font-size:15px;font-weight:800;opacity:.92;}
+  .dailyCard .streak{margin-left:auto;font-size:15px;font-weight:900;background:rgba(255,255,255,.22);
+    padding:5px 10px;border-radius:999px;white-space:nowrap;}
+  .dailyCard p{margin:6px 0 10px;font-size:15px;line-height:1.45;font-weight:700;}
+  .dailyBtns{display:flex;gap:8px;flex-wrap:wrap;}
+  .dailyBtn{
+    flex:1;min-width:150px;min-height:52px;border:none;border-radius:14px;background:#fff;color:#087f5b;
+    font-size:17px;font-weight:900;cursor:pointer;padding:8px 10px;
+  }
+  .dailyShareBtn{
+    flex:1;min-width:150px;min-height:52px;border:2px solid rgba(255,255,255,.85);border-radius:14px;
+    background:transparent;color:#fff;font-size:17px;font-weight:900;cursor:pointer;padding:8px 10px;display:none;
+  }
+  .dailyShareBtn.show{display:block;}
+  .shareBtn{
+    display:none;width:100%;min-height:56px;margin-top:12px;border:none;border-radius:16px;
+    background:var(--accent2);color:#fff;font-size:19px;font-weight:900;cursor:pointer;
+  }
+  .shareBtn.show{display:block;}
+  .shareStatus{min-height:22px;font-size:15px !important;}
   .levelPicker{
     background:var(--panel);border-radius:16px;padding:6px 14px 10px;margin:8px 0;box-shadow:var(--shadow);
   }
@@ -180,11 +206,24 @@
 <body>
 <main>
   <header>
-    <h1>Cat Maze Escape<span class="sub">Help the kitty escape the garden maze · 30 levels</span></h1>
+    <h1>Cat Maze Escape<span class="sub">Help the kitty escape the garden maze · 30 levels + daily maze</span></h1>
     <button class="soundBtn" id="soundBtn" type="button">Sound: On</button>
   </header>
 
   <div class="howto"><b>Hold an arrow button</b> and the kitty runs, picking up speed as it goes. Or <b>swipe</b> on the maze to dash down a corridor. Reach the <b>exit gate</b> in the bottom-right corner, and grab every <b>fish treat</b> on the way for extra stars.</div>
+
+  <section class="dailyCard" aria-label="Today's daily maze">
+    <div class="dailyTop">
+      <h2>📅 Today's Maze</h2>
+      <span class="dailyDate" id="dailyDate"></span>
+      <span class="streak" id="dailyStreak"></span>
+    </div>
+    <p id="dailyInfo">A brand-new maze every day — everyone plays the same one today. Finish fast, grab every fish treat, earn 3 stars, then share your result!</p>
+    <div class="dailyBtns">
+      <button class="dailyBtn" id="dailyBtn" type="button">Play Today's Maze</button>
+      <button class="dailyShareBtn" id="dailyShareBtn" type="button">Share Result</button>
+    </div>
+  </section>
 
   <details class="levelPicker" id="levelPicker">
     <summary>Choose a level<span class="prog" id="progressText"></span></summary>
@@ -195,6 +234,7 @@
     <div class="stat"><div class="lab" id="lvlName">Level 1</div><div class="val" id="lvlTitle">Little Garden</div></div>
     <div class="stat"><div class="lab">Fish treats</div><div class="val" id="fishVal">0 <small>/ 3</small></div></div>
     <div class="stat"><div class="lab">Steps</div><div class="val" id="stepsVal">0</div></div>
+    <div class="stat"><div class="lab">Time</div><div class="val" id="timeVal">0:00</div></div>
   </div>
 
   <div class="boardWrap"><canvas id="maze" aria-label="Maze board. Use the arrow buttons or swipe to move the kitty."></canvas></div>
@@ -229,10 +269,11 @@
       <li>Paths you have walked leave faint paw prints, so you can spot where you have already been.</li>
       <li>Stuck? Tap “Paw Hint” and the next steps to the exit light up on the ground.</li>
       <li>Fish treats hide in dead ends. Collect them all and finish in few steps to earn 3 stars.</li>
+      <li>Today's Maze is a new maze every day — everyone gets the same one. The timer starts on your first move. Finish it to build your day streak, then tap Share Result to challenge a friend.</li>
       <li>Later levels are bigger, hide more fish, and have fewer shortcuts.</li>
       <li>On a computer, the keyboard arrow keys work too.</li>
       <li>Out of hints? Tap “Watch Ad for Hints” and finish the ad to get 3 more.</li>
-      <li>Your stars and current level are saved in this browser on this device, so you can close the page and pick up where you left off. Clearing browser data, or switching to another device or browser, starts fresh.</li>
+      <li>Your stars, current level, daily streak and daily results are saved in this browser on this device, so you can close the page and pick up where you left off. Clearing browser data, or switching to another device or browser, starts fresh.</li>
       <li>There are three ad spaces: a banner at the bottom, an interstitial after each level, and an optional rewarded ad for hints. They currently show placeholders; real ads need a Google AdSense account, approval, and an integration step before they can earn anything.</li>
     </ul>
   </details>
@@ -243,6 +284,8 @@
     <div class="stars" id="stars"></div>
     <h2 id="cardTitle"></h2>
     <p id="cardText"></p>
+    <button class="shareBtn" id="cardShare" type="button">📤 Share Result</button>
+    <p class="shareStatus" id="shareStatus" aria-live="polite"></p>
     <button class="bigBtn" id="cardMain" type="button"></button>
     <button class="ghostBtn" id="cardSub" type="button"></button>
   </div>
@@ -391,6 +434,64 @@
     return path.reverse();
   }
 
+  /* ---------- Daily maze ----------
+     One maze per calendar day: the local date is the seed, so everyone
+     playing on the same day gets the identical maze, and tomorrow's is
+     different. Size rotates by weekday (11-15, always solvable — the
+     generator carves a full spanning tree). Daily progress lives under
+     its own localStorage key; the 30-level save is never touched. */
+  var DAILY_KEY="cat-maze-escape-daily-v1";
+  var DAILY_SIZES=[15,11,13,13,15,13,15]; /* Sun..Sat */
+  function dailyDateKey(d){
+    d=d||new Date();
+    function pad(n){ return (n<10?"0":"")+n; }
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function dailySeedFor(dateKey){
+    var h=2166136261;
+    for(var i=0;i<dateKey.length;i++){ h^=dateKey.charCodeAt(i); h=Math.imul(h,16777619); }
+    return (h>>>0)%900000000+100000;
+  }
+  function dailySizeFor(d){ return DAILY_SIZES[(d||new Date()).getDay()]; }
+  function formatTime(ms){
+    var total=Math.max(0,Math.round(ms/1000));
+    var m=Math.floor(total/60), sec=total%60;
+    return m+":"+(sec<10?"0":"")+sec;
+  }
+  function dailyShareText(dateLabel,stars,ms,fishGot,fishTotal){
+    return "\uD83D\uDC31 Cat Maze Escape \u2014 "+dateLabel+" daily maze: "
+      +"\u2B50".repeat(stars)+" in "+formatTime(ms)+", "+fishGot+"/"+fishTotal
+      +" fish. Can you beat it? https://marvelrivalssens.com/cat-maze-escape.html";
+  }
+  function loadDaily(){
+    try{
+      var raw=window.localStorage.getItem(DAILY_KEY);
+      var data=raw?JSON.parse(raw):null;
+      if(data&&typeof data==="object"){
+        if(!data.results||typeof data.results!=="object") data.results={};
+        if(!isFinite(Number(data.streak))) data.streak=0;
+        return data;
+      }
+    }catch(e){}
+    return {streak:0,lastCompleted:"",results:{}};
+  }
+  var dailyData=loadDaily();
+  function saveDaily(){
+    try{ window.localStorage.setItem(DAILY_KEY,JSON.stringify(dailyData)); }catch(e){}
+  }
+  function dateKeyOffset(days){
+    var d=new Date(); d.setDate(d.getDate()+days); return dailyDateKey(d);
+  }
+  function currentStreak(){
+    /* A streak counts while the last finish was today or yesterday. */
+    if(dailyData.lastCompleted===dailyDateKey()||dailyData.lastCompleted===dateKeyOffset(-1))
+      return Math.max(0,Math.floor(Number(dailyData.streak))||0);
+    return 0;
+  }
+  function dailyDateLabel(d){
+    return (d||new Date()).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  }
+
   /* ---------- State ---------- */
   var canvas=document.getElementById("maze"), ctx=canvas.getContext("2d");
   var msgEl=document.getElementById("msg"), overlay=document.getElementById("overlay");
@@ -432,7 +533,7 @@
     try{
       window.localStorage.setItem(SAVE_KEY,JSON.stringify({
         bestStars:bestStars,
-        lastLevel:state?state.idx:savedLevel,
+        lastLevel:(state&&state.mode==="level")?state.idx:savedLevel,
         soundOn:soundOn
       }));
     }catch(e){ /* storage blocked/full: keep playing without saving */ }
@@ -452,8 +553,22 @@
   }
 
   function startLevel(idx,seedOverride){
-    var level=LEVELS[idx];
-    var seed=(seedOverride!=null)?seedOverride:level.seed;
+    startGame(LEVELS[idx],idx,"level",(seedOverride!=null)?seedOverride:LEVELS[idx].seed);
+  }
+  function startDaily(){
+    var now=new Date(), key=dailyDateKey(now), size=dailySizeFor(now);
+    startGame({
+      title:"Daily Maze · "+dailyDateLabel(now),
+      size:size, seed:dailySeedFor(key),
+      fish:size>=15?4:3, braid:0.06,
+      tip:"Today's maze ("+dailyDateLabel(now)+") — same maze for everyone today. Timer starts on your first move. Grab every fish treat and escape fast for 3 stars!"
+    },-1,"daily",dailySeedFor(key));
+    state.dailyKey=key;
+    state.dailyLabel=dailyDateLabel(now);
+    document.getElementById("lvlName").textContent="Today's Maze";
+    updateDailyCard();
+  }
+  function startGame(level,idx,mode,seed){
     var cells=genMaze(level.size,seed,level.braid);
     var b=bfs(cells,level.size,0,0);
     var sol=pathTo(b,level.size-1,level.size-1);
@@ -480,19 +595,21 @@
       if(!fish.some(function(f){return f.x===c2.x&&f.y===c2.y;})) fish.push({x:c2.x,y:c2.y,got:false});
     }
     state={
-      idx:idx, level:level, seed:seed, cells:cells, size:level.size,
+      idx:idx, mode:mode, level:level, seed:seed, cells:cells, size:level.size,
+      startedAt:0, finishedMs:0,
       cat:{x:0,y:0}, facing:1, steps:0, fish:fish, fishGot:0,
       hint:3, hintPath:[], hintUntil:0,
-      visited:{"0,0":true}, par:Math.round(sol.length*1.7)+fish.length*4, done:false
+      visited:{"0,0":true}, par:Math.round(sol.length*1.7)+fish.length*4,
+      parMs:Math.max(30000,sol.length*1600+fish.length*6000), done:false
     };
     anim=null; bump=null; holdDir=-1; pendingDir=-1; dashDir=-1; lastDir=-1; runStreak=0;
     overlay.classList.remove("show");
     document.querySelectorAll(".lvlBtn").forEach(function(btn,i){ btn.classList.toggle("on",i===idx); });
-    document.getElementById("lvlName").textContent="Level "+(idx+1)+" of "+LEVELS.length;
+    if(mode==="level") document.getElementById("lvlName").textContent="Level "+(idx+1)+" of "+LEVELS.length;
     document.getElementById("lvlTitle").textContent=level.title;
     updateHud();
     setMsg(level.tip);
-    saveProgress();
+    if(mode==="level") saveProgress();
     draw();
   }
 
@@ -504,7 +621,23 @@
       : "None left — tap to watch an ad";
     document.getElementById("hintBtn").disabled=state.done;
     document.getElementById("rewardBtn").disabled=state.done;
+    document.getElementById("timeVal").textContent=formatTime(elapsedMs());
+    var nb=document.getElementById("newBtn");
+    nb.disabled=(state.mode==="daily");
+    nb.innerHTML=(state.mode==="daily")
+      ? "New Maze<small>Not in Today's Maze — same maze for everyone</small>"
+      : "New Maze<small>Same level, new route</small>";
   }
+
+  function elapsedMs(){
+    if(!state) return 0;
+    if(state.done) return state.finishedMs||0;
+    return state.startedAt?Math.max(0,Date.now()-state.startedAt):0;
+  }
+  setInterval(function(){
+    if(state&&state.startedAt&&!state.done)
+      document.getElementById("timeVal").textContent=formatTime(elapsedMs());
+  },250);
 
   /* ---------- Sound ---------- */
   function beep(freqA,freqB,dur,type,delay,vol){
@@ -553,6 +686,7 @@
     anim={fromX:state.cat.x,fromY:state.cat.y,toX:nx,toY:ny,t0:performance.now(),
           dur:reduced?55:Math.max(62,108-runStreak*11)};
     runStreak++;
+    if(!state.startedAt) state.startedAt=Date.now();
     state.cat={x:nx,y:ny};
     state.steps++;
     state.visited[nx+","+ny]=true;
@@ -852,34 +986,128 @@
       +'<ellipse cx="61" cy="30" rx="10" ry="15" transform="rotate(6 61 30)"/>'
       +'<ellipse cx="81" cy="42" rx="10" ry="14" transform="rotate(18 81 42)"/></g></svg>';
   }
+  function shareResult(text,statusEl){
+    function copied(){
+      if(statusEl) statusEl.textContent="Result copied — paste it anywhere to share!";
+      setMsg("Result copied — paste it anywhere to share!");
+    }
+    function failed(){
+      if(statusEl) statusEl.textContent=text;
+      setMsg("Copy this to share: "+text);
+    }
+    if(navigator.share){
+      navigator.share({title:"Cat Maze Escape",text:text}).then(function(){
+        if(statusEl) statusEl.textContent="Shared!";
+      }).catch(function(err){
+        if(err&&err.name==="AbortError") return; /* user closed the share sheet */
+        copyFallback();
+      });
+    }else copyFallback();
+    function copyFallback(){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(copied).catch(function(){
+          if(legacyCopy(text)) copied(); else failed();
+        });
+      }else if(legacyCopy(text)) copied();
+      else failed();
+    }
+    function legacyCopy(t){
+      try{
+        var ta=document.createElement("textarea");
+        ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        var ok=document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }catch(e){ return false; }
+    }
+  }
+  function todayResult(){ return dailyData.results[dailyDateKey()]||null; }
+  function updateDailyCard(){
+    var now=new Date(), streak=currentStreak(), res=todayResult();
+    document.getElementById("dailyDate").textContent=
+      now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+    document.getElementById("dailyStreak").textContent=
+      streak>0?("\uD83D\uDD25 "+streak+"-day streak"):"No streak yet";
+    var info=document.getElementById("dailyInfo");
+    var btn=document.getElementById("dailyBtn");
+    var shareBtn=document.getElementById("dailyShareBtn");
+    if(res){
+      info.textContent="Done today: "+"\u2B50".repeat(res.stars)+" in "+formatTime(res.ms)
+        +", "+res.fishGot+"/"+res.fishTotal+" fish. Come back tomorrow for a new maze"
+        +(streak>1?" — keep that "+streak+"-day streak going!":"!");
+      btn.textContent="Play Today's Maze Again";
+      shareBtn.classList.add("show");
+    }else{
+      info.textContent="A brand-new maze every day — everyone plays the same one today. Finish fast, grab every fish treat, earn 3 stars, then share your result!";
+      btn.textContent="Play Today's Maze";
+      shareBtn.classList.remove("show");
+    }
+  }
+
   function win(){
+    state.finishedMs=state.startedAt?Math.max(0,Date.now()-state.startedAt):0;
     state.done=true; stopHold(); pendingDir=-1; dashDir=-1; runStreak=0; updateHud(); sndWin();
+    var isDaily=(state.mode==="daily");
     var stars=1;
     if(state.fishGot>=state.fish.length) stars++;
-    if(state.steps<=state.par) stars++;
-    if(stars>bestStars[state.idx]) bestStars[state.idx]=stars;
-    updateProgress();
-    saveProgress();
+    if(isDaily ? state.finishedMs<=state.parMs : state.steps<=state.par) stars++;
+    if(isDaily){
+      var key=state.dailyKey||dailyDateKey();
+      var prev=dailyData.results[key];
+      if(!prev){
+        dailyData.streak=(dailyData.lastCompleted===dateKeyOffset(-1))
+          ? (Math.floor(Number(dailyData.streak))||0)+1 : 1;
+        dailyData.lastCompleted=key;
+      }
+      if(!prev||stars>prev.stars||(stars===prev.stars&&state.finishedMs<prev.ms)){
+        dailyData.results[key]={stars:stars,ms:state.finishedMs,
+          fishGot:state.fishGot,fishTotal:state.fish.length,steps:state.steps};
+      }
+      saveDaily();
+      updateDailyCard();
+    }else{
+      if(stars>bestStars[state.idx]) bestStars[state.idx]=stars;
+      updateProgress();
+      saveProgress();
+    }
     var starHtml="";
     for(var i=0;i<3;i++) starHtml+='<span class="'+(i<stars?"":"off")+'">★</span>';
-    var last=state.idx>=LEVELS.length-1;
+    var last=!isDaily&&state.idx>=LEVELS.length-1;
     document.getElementById("stars").innerHTML=starHtml;
-    document.getElementById("cardTitle").textContent=last?"You beat all 30 levels!":"You escaped!";
-    document.getElementById("cardText").textContent=
-      "Level "+(state.idx+1)+" — "+state.level.title+" cleared in "+state.steps+" steps, with "
-      +state.fishGot+" / "+state.fish.length+" fish treats."
-      +(state.fishGot<state.fish.length?" The rest are hiding in dead ends — try for them all next time.":"")
-      +(last?" Amazing work, kitty hero!":"");
+    document.getElementById("cardTitle").textContent=
+      isDaily?"Daily maze escaped!":(last?"You beat all 30 levels!":"You escaped!");
+    document.getElementById("cardText").textContent=isDaily
+      ? ("Today's Maze ("+(state.dailyLabel||dailyDateLabel())+") cleared in "
+        +formatTime(state.finishedMs)+" and "+state.steps+" steps, with "
+        +state.fishGot+" / "+state.fish.length+" fish treats. "
+        +"\uD83D\uDD25 "+currentStreak()+"-day streak! Share your result and challenge a friend — come back tomorrow for a new maze.")
+      : ("Level "+(state.idx+1)+" — "+state.level.title+" cleared in "+state.steps+" steps ("
+        +formatTime(state.finishedMs)+"), with "
+        +state.fishGot+" / "+state.fish.length+" fish treats."
+        +(state.fishGot<state.fish.length?" The rest are hiding in dead ends — try for them all next time.":"")
+        +(last?" Amazing work, kitty hero!":""));
+    var shareBtn=document.getElementById("cardShare");
+    var shareStatus=document.getElementById("shareStatus");
+    shareStatus.textContent="";
+    shareBtn.classList.toggle("show",isDaily);
+    if(isDaily){
+      var shareText=dailyShareText(state.dailyLabel||dailyDateLabel(),stars,
+        state.finishedMs,state.fishGot,state.fish.length);
+      shareBtn.onclick=function(){ shareResult(shareText,shareStatus); };
+    }
     var main=document.getElementById("cardMain"), sub=document.getElementById("cardSub");
-    main.textContent=last?"Back to Level 1":"Next Level";
-    sub.textContent="Play This Level Again";
+    main.textContent=isDaily?"Back to the 30 Levels":(last?"Back to Level 1":"Next Level");
+    sub.textContent=isDaily?"Play Today's Maze Again":"Play This Level Again";
     main.onclick=function(){
       overlay.classList.remove("show");
-      showInterstitial(function(){ startLevel(last?0:state.idx+1); });
+      if(isDaily) showInterstitial(function(){ startLevel(savedLevel); });
+      else showInterstitial(function(){ startLevel(last?0:state.idx+1); });
     };
     sub.onclick=function(){
       overlay.classList.remove("show");
-      showInterstitial(function(){ startLevel(state.idx,state.seed); });
+      if(isDaily) showInterstitial(function(){ startDaily(); });
+      else showInterstitial(function(){ startLevel(state.idx,state.seed); });
     };
     overlay.classList.add("show");
     var card=document.getElementById("card");
@@ -1012,9 +1240,16 @@
   });
   document.getElementById("rewardBtn").addEventListener("click",function(){ showRewarded(); });
   document.getElementById("restartBtn").addEventListener("click",function(){
-    startLevel(state.idx,state.seed);
+    if(state.mode==="daily") startDaily();
+    else startLevel(state.idx,state.seed);
+  });
+  document.getElementById("dailyBtn").addEventListener("click",function(){ startDaily(); });
+  document.getElementById("dailyShareBtn").addEventListener("click",function(){
+    var res=todayResult();
+    if(res) shareResult(dailyShareText(dailyDateLabel(),res.stars,res.ms,res.fishGot,res.fishTotal),null);
   });
   document.getElementById("newBtn").addEventListener("click",function(){
+    if(state.mode==="daily") return;
     startLevel(state.idx,Math.floor(Math.random()*1000000)+1);
     setMsg("New maze ready. The exit gate is still in the bottom-right corner.");
   });
@@ -1049,6 +1284,7 @@
   resizeCanvas();
   document.getElementById("soundBtn").textContent="Sound: "+(soundOn?"On":"Off");
   updateProgress();
+  updateDailyCard();
   startLevel(savedLevel);
 })();
 </script>
