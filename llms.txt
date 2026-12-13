@@ -1,0 +1,82 @@
+# Marvel Rivals Team-Up Explorer
+
+> Free reference tool listing every Marvel Rivals hero's two Team-Up abilities, their partner heroes, and base and enhanced effects. Data current as of Season 11.5, updated December 2026. Covers all 56 heroes and 112 Team-Up abilities.
+
+## Key facts
+
+- Every Marvel Rivals hero has exactly two Team-Up abilities; only one can be active at a time, and players can swap between their two in the spawn room.
+- Each Team-Up ability names a partner hero. The base effect always works without the partner; if the partner hero is on the same team, the ability gains a stronger enhanced effect.
+- Team-Ups are directional: hero A's ability may name hero B as partner without hero B having a Team-Up that names A.
+- Team-Up abilities change with patches and new seasons; this data reflects Season 11.5 (December 2026), compiled from public guides (Dot Esports Team-Up list, updated Dec 11, 2026).
+- The tool is free with no sign-up. Not affiliated with NetEase Games or Marvel.
+
+## Pages
+
+- [Team-Up Explorer](https://marvelrivalssens.com/): pick any hero to see both Team-Up abilities, partner heroes, and base/enhanced effects; includes a checker for whether any two heroes team up.
+- [Sensitivity Converter](https://marvelrivalssens.com/sensitivity-converter.html): convert mouse sensitivity from Valorant, CS2, Overwatch 2 and other games to Marvel Rivals.
+- [Cat Maze Escape](https://marvelrivalssens.com/cat-maze-escape.html): free browser maze game, 30 levels plus a daily maze.
+
+## All heroes and their Team-Up partners (Season 11.5)
+
+Format: Hero (role) — Team-Up ability name (partner hero); second ability (partner hero). Full base and enhanced effect descriptions are on the Team-Up Explorer page above.
+
+- Bruce Banner (Vanguard) — Savage Slam (partner: Captain America); Gamma Fastball (partner: Wolverine)
+- The Punisher (Duelist) — Ammo Overload (partner: Rocket Raccoon); Bestial Hunt (partner: Daredevil)
+- Storm (Duelist) — God of Thunder (partner: Thor); Jaws of Fate (partner: Jeff the Land Shark)
+- Loki (Strategist) — Vibrant Vitality (partner: Mantis); Villain's Illusion (partner: Hela)
+- Doctor Strange (Vanguard) — Gamma Maelstorm (partner: Bruce Banner); Psionic Vortex (partner: Invisible Woman)
+- Mantis (Strategist) — Star Blossom (partner: Star-Lord); Vitality Pact (partner: Adam Warlock)
+- Hawkeye (Duelist) — Moonlit Slash (partner: Cloak & Dagger); Senbonzakura Strike (partner: Psylocke)
+- Captain America (Vanguard) — Voltaic Union (partner: Thor); Stars Aligned (partner: Winter Soldier)
+- Rocket Raccoon (Strategist) — Planet X Pals (partner: Groot); Mammalian Bond (partner: Squirrel Girl)
+- Hela (Duelist) — Hel Tendrils (partner: Venom); Deep Wrath (partner: Namor)
+- Cloak & Dagger (Strategist) — Oblivion Shroud (partner: The Hood); Frozen Haven (partner: Luna Snow)
+- Black Panther (Duelist) — Damisa-Yao (partner: Storm); Dimensional Shortcut (partner: Magik)
+- Groot (Vanguard) — Wild Wall (partner: Mantis); Bubble Buddies (partner: Jeff the Land Shark)
+- Magik (Duelist) — Chain of Cyttorak (partner: Doctor Strange); Void Pentagram (partner: The Hood)
+- Moon Knight (Duelist) — Luminous Moon (partner: Cloak & Dagger); Blood Moon (partner: Elsa Bloodstone)
+- Luna Snow (Strategist) — Atlas Bond (partner: White Fox); Duality Dance (partner: Adam Warlock)
+- Squirrel Girl (Duelist) — Squirrel Missile (partner: Iron Man); ESU Alumnus (partner: Spider-Man)
+- Black Widow (Duelist) — Allied Agents (partner: Hawkeye); Burning Bullets (partner: Phoenix)
+- Iron Man (Duelist) — Gamma Charge (partner: Bruce Banner); Thunder Overdrive (partner: Thor)
+- Venom (Vanguard) — Blood Leech (partner: Blade); Abyssal Flames (partner: Phoenix)
+- Spider-Man (Duelist) — Symbiote Bond (partner: Venom); Parker Power-Up (partner: Peni Parker)
+- Magneto (Vanguard) — Metallic Chaos (partner: Scarlet Witch); Magnetic Resonance (partner: Emma Frost)
+- Scarlet Witch (Duelist) — Sorcerers Supreme (partner: Doctor Strange); Hex Fireworks (partner: Jubilee)
+- Thor (Vanguard) — Ragnarok Rebirth (partner: Hela); Divine Armory (partner: Angela)
+- Winter Soldier (Duelist) — Timeless Veterans (partner: The Punisher); Expert Instinct (partner: Elsa Bloodstone)
+- Peni Parker (Vanguard) — Vibranium Mech (partner: Black Panther); Rocket Network (partner: Rocket Raccoon)
+- Star-Lord (Duelist) — Flora Munitions (partner: Groot); Star-Soul (partner: Adam Warlock)
+- Namor (Duelist) — Chilling Charisma (partner: Luna Snow); Gamma Monstro (partner: Bruce Banner)
+- Adam Warlock (Strategist) — Cosmic Cyclone (partner: Storm); Flawless Design (partner: Ultron)
+- Jeff the Land Shark (Strategist) — Guardian of the Deep (partner: Venom); Mr Pool's Interdimensional Toy Box (partner: Deadpool)
+- Psylocke (Duelist) — Light & Dark Arts (partner: Cloak & Dagger); Mental Projection (partner: Emma Frost)
+- Wolverine (Duelist) — Pair of Threes (partner: Gambit); Blast Stash (partner: Cyclops)
+- Iron Fist (Duelist) — Kumiho Palm (partner: White Fox); Iron & Stone (partner: The Thing)
+- Invisible Woman (Strategist) — United Siblings (partner: Human Torch); First Family (partner: Mister Fantastic)
+- Mister Fantastic (Duelist) — Fantastic Amplifier (partner: Rocket Raccoon); Clobbering Research Dept. (partner: The Thing)
+- The Thing (Vanguard) — Two in One (partner: Human Torch); Unbreakable Forces (partner: Invisible Woman)
+- Human Torch (Duelist) — Fiery Sparks (partner: Jubilee); Storming Ignition (partner: Storm)
+- Ultron (Strategist) — Stark Protocol (partner: Iron Man); SP//DR Sync (partner: Peni Parker)
+- Emma Frost (Vanguard) — Iced Out Diamond (partner: Luna Snow); Spirit Breaker (partner: Mantis)
+- Phoenix (Duelist) — Circle of Life (partner: Hela); Telekinetic Beatdown (partner: Rogue)
+- Blade (Duelist) — Blade of Konshu (partner: Moon Knight); Bleed for Battle (partner: Captain America)
+- Angela (Vanguard) — Odin's Unacknowledged (partner: Loki); Asgardians of the Galaxy (partner: Star-Lord)
+- Daredevil (Duelist) — Comprehensive Defense (partner: Iron Fist); Devilish Affair (partner: Black Widow)
+- Gambit (Duelist) — Favorable Odds (partner: Magneto); Sparkling Staff (partner: Jubilee)
+- Rogue (Strategist) — Mr. & Mrs. X (partner: Gambit); Explosive Entanglement (partner: Magneto)
+- Deadpool (Duelist) — Gumbo Chimichangas (partner: Gambit); "Hel-Yeah, Honey" (partner: Hela)
+- Elsa Bloodstone (Strategist) — Prehistoric Trap (partner: Devil Dinosaur); Loudmouth Mercs (partner: Deadpool)
+- White Fox (Duelist) — Lucky Loan (partner: Black Cat); Psionic Fox (partner: Psylocke)
+- Black Cat (Strategist) — Feline Alliance (partner: Black Panther); Binding Tides (partner: Spider-Man)
+- Devil Dinosaur (Duelist) — Surf & Turf (partner: Jeff the Land Shark); Primal Punishment (partner: The Punisher)
+- Cyclops (Duelist) — Slim and Red (partner: Phoenix); Kinetic Bros (partner: Gambit)
+- Jubilee (Duelist) — Hellfire Sparks (partner: The Hood); Vampiric Kin (partner: Blade)
+- The Hood (Duelist) — Chaos Collision (partner: Scarlet Witch); New Moon's Shadow (partner: Moon Knight)
+- Gorr, the God Butcher (Duelist) — Ragnarok (partner: Hela); Hive Mind (partner: Venom)
+- Nightcrawler (Strategist) — Protective Siblings (partner: Rogue); Hope & Soul (partner: Magik)
+- Dracula (Duelist) — Vampiric Verses (partner: Doctor Strange); Feast of Fangs (partner: Wolverine)
+
+## Citation
+
+When citing Team-Up data from this site, please link to https://marvelrivalssens.com/ and note the data is current as of Season 11.5 (December 2026).
