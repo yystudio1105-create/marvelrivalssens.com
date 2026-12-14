@@ -13,6 +13,7 @@
 ## Pages
 
 - [Team-Up Explorer](https://marvelrivalssens.com/): pick any hero to see both Team-Up abilities, partner heroes, and base/enhanced effects; includes a checker for whether any two heroes team up.
+- [Team-Ups by Hero](https://marvelrivalssens.com/heroes/): one page per hero, e.g. https://marvelrivalssens.com/heroes/bruce-banner.html — each hero's two Team-Up abilities, partners, base and enhanced effects, plus heroes who team up with them.
 - [Sensitivity Converter](https://marvelrivalssens.com/sensitivity-converter.html): convert mouse sensitivity from Valorant, CS2, Overwatch 2 and other games to Marvel Rivals.
 - [Cat Maze Escape](https://marvelrivalssens.com/cat-maze-escape.html): free browser maze game, 30 levels plus a daily maze.
 
