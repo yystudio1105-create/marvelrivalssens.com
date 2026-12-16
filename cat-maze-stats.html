@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>猫咪迷宫统计 — Cat Maze Escape Stats</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#2a3340;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--red:#f85149;--amber:#d29922}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:20px 14px 48px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:24px;margin:8px 0 4px}
+  h2{font-size:18px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .note{color:var(--muted);font-size:14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card .num{font-size:30px;font-weight:700}
+  .card .lab{color:var(--muted);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  .bar{height:8px;background:#21262d;border-radius:4px;overflow:hidden;min-width:70px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .bar.quit i{background:var(--red)}
+  #status{margin:10px 0;color:var(--amber);font-size:14px}
+  button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:15px;cursor:pointer}
+  a{color:#58a6ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐱 猫咪迷宫统计</h1>
+  <p class="note">匿名计数：打开次数、每关开始/通关/放弃、每日一关参与。不收集个人信息。
+  开始 = 走出第一步；放弃 = 没通关就换关、重开或关掉页面。数字为累计值，装上统计后才开始计。</p>
+  <p id="status">正在读取…</p>
+  <button id="refresh" type="button">重新读取</button>
+
+  <div class="cards">
+    <div class="card"><div class="num" id="cOpen">–</div><div class="lab">游戏打开总次数</div></div>
+    <div class="card"><div class="num" id="cStart">–</div><div class="lab">关卡开始总次数</div></div>
+    <div class="card"><div class="num" id="cWin">–</div><div class="lab">关卡通关总次数</div></div>
+    <div class="card"><div class="num" id="cQuit">–</div><div class="lab">关卡放弃总次数</div></div>
+    <div class="card"><div class="num" id="cDaily">–</div><div class="lab">每日一关参与</div></div>
+    <div class="card"><div class="num" id="cDailyWin">–</div><div class="lab">每日一关通关</div></div>
+  </div>
+
+  <h2>最近 14 天</h2>
+  <table><thead><tr><th>日期</th><th>打开</th><th>每日一关参与</th><th>每日一关通关</th></tr></thead>
+  <tbody id="days"></tbody></table>
+
+  <h2>每一关（开始 / 通关 / 放弃）</h2>
+  <p class="note">通关率低、放弃多的关，就是太难或不好玩的关。</p>
+  <table><thead><tr><th>关卡</th><th>开始</th><th>通关</th><th>通关率</th><th></th><th>放弃</th><th>放弃率</th><th></th></tr></thead>
+  <tbody id="levels"></tbody></table>
+
+  <p class="note" style="margin-top:24px">数据来源：Abacus 免费计数服务（abacus.jasoncameron.dev），命名空间 marvelrivalssens-cat-maze。
+  任何人知道计数名都能刷数，所以只作参考。计数 6 个月无人访问会过期清零。
+  <a href="cat-maze-escape.html">回到游戏</a></p>
+</div>
+<script>
+(function(){
+  "use strict";
+  var NS="marvelrivalssens-cat-maze";
+  var BASE="https://abacus.jasoncameron.dev/get/"+NS+"/";
+  function pad(n){return (n<10?"0":"")+n;}
+  function dateKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  var values={}, queue=[], done=0, total=0, timer=null;
+
+  var days=[];
+  for(var i=0;i<14;i++){ var d=new Date(); d.setDate(d.getDate()-i); days.push(dateKey(d)); }
+
+  function buildQueue(){
+    queue=["open","daily-start","daily-win","daily-quit"];
+    days.forEach(function(k){ queue.push("open-"+k,"daily-start-"+k,"daily-win-"+k); });
+    for(var lv=1;lv<=30;lv++){
+      queue.push("level-start-"+pad(lv),"level-win-"+pad(lv),"level-quit-"+pad(lv));
+    }
+    total=queue.length; done=0; values={};
+  }
+  function get(key){
+    return fetch(BASE+key,{mode:"cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})
+      .then(function(r){ if(r.status===404) return 0; if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){ values[key]=(typeof j==="number")?j:(j.value||0); })
+      .catch(function(){ values[key]=null; })
+      .then(function(){ done++; render(); });
+  }
+  /* Abacus limit: 30 requests / 10s per IP -> read 3 per 1.05s */
+  function pump(){
+    var batch=queue.splice(0,3);
+    if(!batch.length){
+      document.getElementById("status").textContent="读取完成（"+total+" 个计数）。";
+      return;
+    }
+    document.getElementById("status").textContent="正在读取… "+done+" / "+total+"（限速读取，约需 45 秒，数字会陆续出现）";
+    Promise.all(batch.map(get)).then(function(){ timer=setTimeout(pump,1050); });
+  }
+  function v(key){ var x=values[key]; return (x==null)?null:x; }
+  function show(id,x){ document.getElementById(id).textContent=(x==null)?"–":x; }
+  function sum(prefix){
+    var s=0, any=false;
+    for(var lv=1;lv<=30;lv++){ var x=v(prefix+pad(lv)); if(x!=null){s+=x;any=true;} }
+    return any?s:null;
+  }
+  function pct(a,b){ return (a==null||!b)?"–":Math.round(a/b*100)+"%"; }
+  function bar(a,b,cls){
+    var w=(a==null||!b)?0:Math.min(100,Math.round(a/b*100));
+    return '<div class="bar '+cls+'"><i style="width:'+w+'%"></i></div>';
+  }
+  function render(){
+    show("cOpen",v("open"));
+    show("cStart",sum("level-start-"));
+    show("cWin",sum("level-win-"));
+    show("cQuit",sum("level-quit-"));
+    show("cDaily",v("daily-start"));
+    show("cDailyWin",v("daily-win"));
+    var dh="";
+    days.forEach(function(k){
+      dh+="<tr><td>"+k+"</td><td>"+(v("open-"+k)??"–")+"</td><td>"+
+        (v("daily-start-"+k)??"–")+"</td><td>"+(v("daily-win-"+k)??"–")+"</td></tr>";
+    });
+    document.getElementById("days").innerHTML=dh;
+    var lh="";
+    for(var lv=1;lv<=30;lv++){
+      var st=v("level-start-"+pad(lv)), wn=v("level-win-"+pad(lv)), qt=v("level-quit-"+pad(lv));
+      lh+="<tr><td>第 "+lv+" 关</td><td>"+(st??"–")+"</td><td>"+(wn??"–")+"</td><td>"+pct(wn,st)+
+        "</td><td>"+bar(wn,st,"")+"</td><td>"+(qt??"–")+"</td><td>"+pct(qt,st)+"</td><td>"+bar(qt,st,"quit")+"</td></tr>";
+    }
+    document.getElementById("levels").innerHTML=lh;
+  }
+  document.getElementById("refresh").addEventListener("click",function(){
+    if(timer) clearTimeout(timer);
+    buildQueue(); render(); pump();
+  });
+  buildQueue(); render(); pump();
+})();
+</script>
+</body>
+</html>

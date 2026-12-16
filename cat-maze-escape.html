@@ -451,6 +451,58 @@
     rewardedSeconds:5,     /* Seconds before the reward can be claimed */
     rewardHints:3          /* Hints granted for finishing a rewarded ad */
   };
+
+  /* ---------- Anonymous aggregate stats (Abacus counter API) ----------
+     Counts only: page opens, level attempts (first move), wins, quits,
+     and daily-maze participation. No cookies, no identifiers, no
+     personal data are sent -- each event is just a counter name.
+     The counter service necessarily sees the visitor's IP address
+     (as any web request does) for rate limiting. Failures are silent
+     and never affect gameplay. See privacy.html. */
+  var STATS_NS="marvelrivalssens-cat-maze";
+  var statsAttempt=null;
+  function statHit(key){
+    try{
+      fetch("https://abacus.jasoncameron.dev/hit/"+STATS_NS+"/"+key,
+        {mode:"cors",cache:"no-store",keepalive:true,credentials:"omit",
+         referrerPolicy:"no-referrer"}).catch(function(){});
+    }catch(e){}
+  }
+  function statPad(n){ return (n<10?"0":"")+n; }
+  function statDateKey(d){
+    d=d||new Date();
+    return d.getFullYear()+"-"+statPad(d.getMonth()+1)+"-"+statPad(d.getDate());
+  }
+  function statsBeginAttempt(){
+    if(!state||state.done) return;
+    if(statsAttempt&&statsAttempt.ref===state) return;
+    statsAttempt={ref:state,mode:state.mode,idx:state.idx,
+      dateKey:state.dailyKey||statDateKey(),finished:false};
+    if(state.mode==="daily"){
+      statHit("daily-start");
+      statHit("daily-start-"+statsAttempt.dateKey);
+    }else{
+      statHit("level-start-"+statPad(state.idx+1));
+    }
+  }
+  function statsFinishAttempt(){
+    if(!statsAttempt||statsAttempt.ref!==state||statsAttempt.finished) return;
+    statsAttempt.finished=true;
+    if(statsAttempt.mode==="daily"){
+      statHit("daily-win");
+      statHit("daily-win-"+statsAttempt.dateKey);
+    }else{
+      statHit("level-win-"+statPad(statsAttempt.idx+1));
+    }
+  }
+  function statsAbandonAttempt(){
+    if(!statsAttempt||statsAttempt.finished) return;
+    var a=statsAttempt; statsAttempt=null;
+    if(a.mode==="daily") statHit("daily-quit");
+    else statHit("level-quit-"+statPad(a.idx+1));
+  }
+  window.addEventListener("pagehide",statsAbandonAttempt);
+
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var darkMq=window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -650,6 +702,7 @@
     updateDailyCard();
   }
   function startGame(level,idx,mode,seed){
+    statsAbandonAttempt();
     var cells=genMaze(level.size,seed,level.braid);
     var b=bfs(cells,level.size,0,0);
     var sol=pathTo(b,level.size-1,level.size-1);
@@ -767,7 +820,7 @@
     anim={fromX:state.cat.x,fromY:state.cat.y,toX:nx,toY:ny,t0:performance.now(),
           dur:reduced?55:Math.max(62,108-runStreak*11)};
     runStreak++;
-    if(!state.startedAt) state.startedAt=Date.now();
+    if(!state.startedAt){ state.startedAt=Date.now(); statsBeginAttempt(); }
     state.cat={x:nx,y:ny};
     state.steps++;
     state.visited[nx+","+ny]=true;
@@ -1127,6 +1180,7 @@
   }
 
   function win(){
+    statsFinishAttempt();
     state.finishedMs=state.startedAt?Math.max(0,Date.now()-state.startedAt):0;
     state.done=true; stopHold(); pendingDir=-1; dashDir=-1; runStreak=0; updateHud(); sndWin();
     var isDaily=(state.mode==="daily");
@@ -1362,6 +1416,8 @@
   });
   if(darkMq.addEventListener) darkMq.addEventListener("change",function(){ draw(); });
 
+  statHit("open");
+  statHit("open-"+statDateKey());
   resizeCanvas();
   document.getElementById("soundBtn").textContent="Sound: "+(soundOn?"On":"Off");
   updateProgress();
