@@ -76,7 +76,7 @@ Format: Hero (role) — Team-Up ability name (partner hero); second ability (par
 - The Hood (Duelist) — Chaos Collision (partner: Scarlet Witch); New Moon's Shadow (partner: Moon Knight)
 - Gorr, the God Butcher (Duelist) — Ragnarok (partner: Hela); Hive Mind (partner: Venom)
 - Nightcrawler (Strategist) — Protective Siblings (partner: Rogue); Hope & Soul (partner: Magik)
-- Dracula (Duelist) — Vampiric Verses (partner: Doctor Strange); Feast of Fangs (partner: Wolverine)
+- Dracula (Vanguard) — Vampiric Verses (partner: Doctor Strange); Feast of Fangs (partner: Wolverine)
 
 ## Citation
 
