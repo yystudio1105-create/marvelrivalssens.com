@@ -153,8 +153,15 @@
   .hero:hover { border-color:var(--red); }
   .hero.on { border-color:var(--red); background:#2a1214; }
   .hero small { display:block; font-size:12px; color:var(--muted); }
-  .herowrap { position:relative; }
-  .herowrap .hero { width:100%; height:100%; padding-right:38px; }
+  .herowrap { position:relative; display:flex; flex-direction:column; }
+  .herolink { display:block; font-size:12.5px; color:#7cc4ff; text-decoration:none; padding:6px 12px 2px; }
+  .herolink:hover { text-decoration:underline; }
+  .herolinks { columns:2; column-gap:28px; list-style:none; padding:0; margin-top:10px; }
+  .herolinks li { break-inside:avoid; margin:6px 0; }
+  .herolinks a { color:#7cc4ff; text-decoration:none; }
+  .herolinks a:hover { text-decoration:underline; }
+  @media (min-width:640px){ .herolinks{columns:3;} }
+  .herowrap .hero { width:100%; flex:1; padding-right:38px; }
   .star { position:absolute; top:6px; right:6px; background:none; border:none; font-size:18px; line-height:1; padding:4px; cursor:pointer; color:var(--muted); }
   .star.fav { color:#facc15; }
   .bookmarkbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; font-size:13.5px; color:var(--muted); }
@@ -206,7 +213,7 @@
     <span class="play">▶</span>
   </a>
   <p style="margin:12px 0 0"><a href="heroes/" style="color:#7cc4ff;font-weight:600">Team-Ups by Hero</a> <span class="sub">— one page per hero with partners and effects.</span></p>
-  <p style="margin:12px 0 0"><a href="sensitivity-converter.html" style="color:#3fb950;font-weight:600">Sensitivity Converter</a> <span class="sub">— convert your sensitivity from Valorant, CS2, Overwatch 2 and more.</span></p>
+  <p style="margin:12px 0 0"><a href="sensitivity-converter.html" style="color:#3fb950;font-weight:600">Marvel Rivals Sens Converter</a> <span class="sub">— convert your sensitivity from Valorant, CS2, Overwatch 2 and more.</span></p>
 
   <h2>Find a hero</h2>
   <div class="card">
@@ -222,6 +229,67 @@
   </div>
 
   <div id="detail"></div>
+
+  <h2>Team-Up pages by hero</h2>
+  <p class="sub">One page per hero: both Team-Up partners, base effects and enhanced effects for Season 11.5.</p>
+  <ul class="herolinks">
+    <li><a href="heroes/adam-warlock.html">Adam Warlock Team-Ups</a></li>
+    <li><a href="heroes/angela.html">Angela Team-Ups</a></li>
+    <li><a href="heroes/black-cat.html">Black Cat Team-Ups</a></li>
+    <li><a href="heroes/black-panther.html">Black Panther Team-Ups</a></li>
+    <li><a href="heroes/black-widow.html">Black Widow Team-Ups</a></li>
+    <li><a href="heroes/blade.html">Blade Team-Ups</a></li>
+    <li><a href="heroes/bruce-banner.html">Bruce Banner Team-Ups</a></li>
+    <li><a href="heroes/captain-america.html">Captain America Team-Ups</a></li>
+    <li><a href="heroes/cloak-dagger.html">Cloak &amp; Dagger Team-Ups</a></li>
+    <li><a href="heroes/cyclops.html">Cyclops Team-Ups</a></li>
+    <li><a href="heroes/daredevil.html">Daredevil Team-Ups</a></li>
+    <li><a href="heroes/deadpool.html">Deadpool Team-Ups</a></li>
+    <li><a href="heroes/devil-dinosaur.html">Devil Dinosaur Team-Ups</a></li>
+    <li><a href="heroes/doctor-strange.html">Doctor Strange Team-Ups</a></li>
+    <li><a href="heroes/dracula.html">Dracula Team-Ups</a></li>
+    <li><a href="heroes/elsa-bloodstone.html">Elsa Bloodstone Team-Ups</a></li>
+    <li><a href="heroes/emma-frost.html">Emma Frost Team-Ups</a></li>
+    <li><a href="heroes/gambit.html">Gambit Team-Ups</a></li>
+    <li><a href="heroes/gorr-the-god-butcher.html">Gorr, the God Butcher Team-Ups</a></li>
+    <li><a href="heroes/groot.html">Groot Team-Ups</a></li>
+    <li><a href="heroes/hawkeye.html">Hawkeye Team-Ups</a></li>
+    <li><a href="heroes/hela.html">Hela Team-Ups</a></li>
+    <li><a href="heroes/human-torch.html">Human Torch Team-Ups</a></li>
+    <li><a href="heroes/invisible-woman.html">Invisible Woman Team-Ups</a></li>
+    <li><a href="heroes/iron-fist.html">Iron Fist Team-Ups</a></li>
+    <li><a href="heroes/iron-man.html">Iron Man Team-Ups</a></li>
+    <li><a href="heroes/jeff-the-land-shark.html">Jeff the Land Shark Team-Ups</a></li>
+    <li><a href="heroes/jubilee.html">Jubilee Team-Ups</a></li>
+    <li><a href="heroes/loki.html">Loki Team-Ups</a></li>
+    <li><a href="heroes/luna-snow.html">Luna Snow Team-Ups</a></li>
+    <li><a href="heroes/magik.html">Magik Team-Ups</a></li>
+    <li><a href="heroes/magneto.html">Magneto Team-Ups</a></li>
+    <li><a href="heroes/mantis.html">Mantis Team-Ups</a></li>
+    <li><a href="heroes/mister-fantastic.html">Mister Fantastic Team-Ups</a></li>
+    <li><a href="heroes/moon-knight.html">Moon Knight Team-Ups</a></li>
+    <li><a href="heroes/namor.html">Namor Team-Ups</a></li>
+    <li><a href="heroes/nightcrawler.html">Nightcrawler Team-Ups</a></li>
+    <li><a href="heroes/peni-parker.html">Peni Parker Team-Ups</a></li>
+    <li><a href="heroes/phoenix.html">Phoenix Team-Ups</a></li>
+    <li><a href="heroes/psylocke.html">Psylocke Team-Ups</a></li>
+    <li><a href="heroes/rocket-raccoon.html">Rocket Raccoon Team-Ups</a></li>
+    <li><a href="heroes/rogue.html">Rogue Team-Ups</a></li>
+    <li><a href="heroes/scarlet-witch.html">Scarlet Witch Team-Ups</a></li>
+    <li><a href="heroes/spider-man.html">Spider-Man Team-Ups</a></li>
+    <li><a href="heroes/squirrel-girl.html">Squirrel Girl Team-Ups</a></li>
+    <li><a href="heroes/star-lord.html">Star-Lord Team-Ups</a></li>
+    <li><a href="heroes/storm.html">Storm Team-Ups</a></li>
+    <li><a href="heroes/the-hood.html">The Hood Team-Ups</a></li>
+    <li><a href="heroes/the-punisher.html">The Punisher Team-Ups</a></li>
+    <li><a href="heroes/the-thing.html">The Thing Team-Ups</a></li>
+    <li><a href="heroes/thor.html">Thor Team-Ups</a></li>
+    <li><a href="heroes/ultron.html">Ultron Team-Ups</a></li>
+    <li><a href="heroes/venom.html">Venom Team-Ups</a></li>
+    <li><a href="heroes/white-fox.html">White Fox Team-Ups</a></li>
+    <li><a href="heroes/winter-soldier.html">Winter Soldier Team-Ups</a></li>
+    <li><a href="heroes/wolverine.html">Wolverine Team-Ups</a></li>
+  </ul>
 
   <h2>Do two heroes team up?</h2>
   <div class="card">
@@ -462,6 +530,7 @@ function saveFavs(){ try { localStorage.setItem("mrs-fav-heroes", JSON.stringify
 function toggleFav(name){ favs.has(name) ? favs.delete(name) : favs.add(name); saveFavs(); renderGrid(); if(selected) showHero(selected, false); }
 
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function heroSlug(name){ return name.toLowerCase().replace(/&/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
 
 function renderGrid(){
   const q = $("q").value.trim().toLowerCase();
@@ -481,7 +550,11 @@ function renderGrid(){
     star.title = favs.has(h.n) ? "Remove from favourites" : "Pin to top";
     star.setAttribute("aria-label", star.title + ": " + h.n);
     star.addEventListener("click", () => toggleFav(h.n));
-    wrap.appendChild(b); wrap.appendChild(star);
+    const link = document.createElement("a");
+    link.className = "herolink";
+    link.href = "heroes/" + heroSlug(h.n) + ".html";
+    link.textContent = h.n + " Team-Up page \u2192";
+    wrap.appendChild(b); wrap.appendChild(link); wrap.appendChild(star);
     grid.appendChild(wrap);
   });
 }
@@ -500,7 +573,8 @@ function showHero(name, scroll = true){
     ' <span class="tag ' + ROLE_CLASS[h.r] + '">' + h.r + '</span></h2>' +
     '<p class="sub">Two Team-Up abilities — pick one before the match; swap in the spawn room.</p>' +
     '<p style="margin:10px 0 2px"><button type="button" class="sharebtn" id="shareBtn">🔗 Copy link to ' + esc(h.n) + '</button> ' +
-    '<button type="button" class="sharebtn" id="favBtn">' + (favs.has(h.n) ? "★ Favourited" : "☆ Favourite") + '</button></p>' +
+    '<button type="button" class="sharebtn" id="favBtn">' + (favs.has(h.n) ? "★ Favourited" : "☆ Favourite") + '</button> ' +
+    '<a class="sharebtn" style="display:inline-block;text-decoration:none" href="heroes/' + heroSlug(h.n) + '.html">Open ' + esc(h.n) + ' Team-Up page \u2192</a></p>' +
     h.t.map(t => tuHtml(t, h.n)).join("") + '</div>';
   try { history.replaceState(null, "", "#hero=" + encodeURIComponent(h.n)); } catch(e) {}
   $("shareBtn").addEventListener("click", async () => {
